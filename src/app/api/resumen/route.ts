@@ -1,4 +1,4 @@
-import { usuarioPermitido } from "@/lib/supabase/servidor";
+import { puedeUsarLlamada } from "@/lib/prueba";
 import { GoogleGenAI, Type } from "@google/genai";
 import { EMBUDO, etapaPorId } from "@/lib/embudo";
 
@@ -44,7 +44,7 @@ const ESQUEMA = {
 };
 
 export async function POST(request: Request) {
-  if (!(await usuarioPermitido())) return Response.json({ error: "Inicia sesión para usar la app." }, { status: 401 });
+  if (!(await puedeUsarLlamada())) return Response.json({ error: "Inicia sesión para usar la app." }, { status: 401 });
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return Response.json({ error: "Falta GEMINI_API_KEY" }, { status: 500 });
 

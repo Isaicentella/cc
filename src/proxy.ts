@@ -5,7 +5,7 @@ import { correoPermitido } from "@/lib/supabase/permitido";
 // Renueva la sesión de Supabase y manda a /entrar a quien no la tiene.
 // La portada (/) es pública: es la landing page.
 // Las rutas /api comprueban el usuario por su cuenta (usuarioPermitido).
-const PUBLICAS = ["/entrar", "/auth"];
+const PUBLICAS = ["/entrar", "/auth", "/probar"];
 
 export async function proxy(request: NextRequest) {
   let respuesta = NextResponse.next({ request });

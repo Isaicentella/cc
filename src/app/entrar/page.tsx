@@ -9,7 +9,7 @@ import { supabaseNavegador } from "@/lib/supabase/navegador";
 
 const ERRORES: Record<string, string> = {
   enlace: "El enlace ya no sirve. Pide otro.",
-  permiso: "Este correo todavía no tiene acceso a CC. Te avisamos cuando se abra.",
+  permiso: "Tu cuenta ya está creada. El plan de US$10 al mes se activa pronto: por ahora CC está en acceso privado.",
   google: "No se pudo entrar con Google. Prueba otra vez o usa tu correo.",
 };
 

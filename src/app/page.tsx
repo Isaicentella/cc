@@ -89,8 +89,8 @@ export default function Landing() {
                 CC escucha tu llamada, te dice qué responder y organiza tus clientes y tareas. Todo mientras hablas.
               </p>
               <div className="lx-entra mt-8 flex flex-wrap gap-3" style={{ "--i": 2 } as React.CSSProperties}>
-                <Link href="/entrar?modo=registro" className="lx-boton anim-toque flex items-center gap-2 rounded-full bg-cream px-6 py-3.5 text-sm font-semibold text-ocean">
-                  Empezar con CC <Flecha />
+                <Link href="/probar" className="lx-boton anim-toque flex items-center gap-2 rounded-full bg-cream px-6 py-3.5 text-sm font-semibold text-ocean">
+                  Probar una llamada gratis <Flecha />
                 </Link>
                 <a href="#como-funciona" className="anim-toque rounded-full border border-cream/30 px-6 py-3.5 text-sm font-semibold text-cream transition-colors duration-150 hover:bg-cream/10">
                   Ver cómo funciona
@@ -222,10 +222,10 @@ export default function Landing() {
               <p className="mt-4 font-serif text-7xl leading-none">
                 US$10 <span className="text-3xl text-zinc-500">al mes</span>
               </p>
-              <p className="mt-4 max-w-md text-sm text-zinc-600">Un solo plan. Todo incluido: llamadas en vivo, clientes y tareas.</p>
+              <p className="mt-4 max-w-md text-sm text-zinc-600">Un solo plan. Todo incluido: llamadas en vivo, clientes y tareas. Tu primera llamada de 5 minutos es gratis y sin cuenta.</p>
             </div>
-            <Link href="/entrar?modo=registro" className="lx-boton anim-toque flex items-center gap-2 rounded-full bg-ocean px-8 py-4 text-sm font-semibold text-cream">
-              Empezar con CC <Flecha />
+            <Link href="/probar" className="lx-boton anim-toque flex items-center gap-2 rounded-full bg-ocean px-8 py-4 text-sm font-semibold text-cream">
+              Probar una llamada gratis <Flecha />
             </Link>
           </div>
         </section>
@@ -236,8 +236,8 @@ export default function Landing() {
           <h2 data-lx className="mt-8 font-serif text-5xl sm:text-6xl">
             Tu próxima llamada, <span className="italic">con CC.</span>
           </h2>
-          <Link data-lx href="/entrar?modo=registro" className="lx-boton anim-toque mt-8 flex items-center gap-2 rounded-full bg-ocean px-8 py-4 text-sm font-semibold text-cream">
-            Empezar con CC <Flecha />
+          <Link data-lx href="/probar" className="lx-boton anim-toque mt-8 flex items-center gap-2 rounded-full bg-ocean px-8 py-4 text-sm font-semibold text-cream">
+            Probar una llamada gratis <Flecha />
           </Link>
         </section>
       </main>

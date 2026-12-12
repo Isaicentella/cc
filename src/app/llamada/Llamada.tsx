@@ -6,7 +6,9 @@ import { CLIENTE, PROPIEDAD, contextoTexto, type Cliente } from "@/lib/demo";
 import { actualizarContacto, crearTareas, type Contacto } from "@/lib/datos";
 import { EMBUDO, etapaPorId } from "@/lib/embudo";
 import { guardarLlamada, ponerResumen } from "@/lib/llamadas";
+import Link from "next/link";
 import { BarraNavegacion } from "@/components/BarraNavegacion";
+import { Logo } from "@/components/Logo";
 import {
   actualizarVolumen,
   campoParcial,
@@ -100,8 +102,11 @@ const ETIQUETA_FASE: Record<Fase, string> = {
 type Props = {
   broker: string; // "Isai, de IV Real Estate": así lo presenta el saludo
   estiloBroker: string; // texto para el contexto del coach
-  contacto: Contacto | null; // null = llamada de práctica con el cliente ficticio
+  contacto: Contacto | null; // null = llamada de práctica
+  prueba?: boolean; // llamada de prueba sin cuenta: 5 minutos y no guarda nada
 };
+
+const SEGUNDOS_PRUEBA = 5 * 60;
 
 function aCliente(c: Contacto): Cliente {
   return {
@@ -116,7 +121,7 @@ function aCliente(c: Contacto): Cliente {
   };
 }
 
-export default function Llamada({ broker, estiloBroker, contacto }: Props) {
+export default function Llamada({ broker, estiloBroker, contacto, prueba = false }: Props) {
   const inicial = contacto ? aCliente(contacto) : CLIENTE;
   const [cliente, setCliente] = useState<Cliente>(inicial);
   const [etapaId, setEtapaId] = useState(inicial.etapa);
@@ -491,7 +496,7 @@ export default function Llamada({ broker, estiloBroker, contacto }: Props) {
 
     // Se guarda para Estudio (sin audio), y se completa cuando llega el resumen.
     const tarjetas = [...dichas, ...(tarjeta && !dichas.some((d) => d.id === tarjeta.id) ? [tarjeta] : [])];
-    const idGuardada = guardarLlamada({
+    const idGuardada = prueba ? Promise.resolve(null) : guardarLlamada({
       fecha: new Date().toISOString(),
       duracion: segundoActual(),
       cliente: cliente.nombre,
@@ -503,7 +508,7 @@ export default function Llamada({ broker, estiloBroker, contacto }: Props) {
       contacto_id: contacto?.id ?? null,
     }).catch((e: Error) => {
       setError(`No se pudo guardar la llamada: ${e.message}`);
-      return null;
+      return null as string | null;
     });
     setCargandoResumen(true);
     try {
@@ -545,6 +550,15 @@ export default function Llamada({ broker, estiloBroker, contacto }: Props) {
     }
   }
 
+  // La llamada de prueba se cierra sola a los 5 minutos.
+  const colgarRef = useRef(colgar);
+  useEffect(() => {
+    colgarRef.current = colgar;
+  });
+  useEffect(() => {
+    if (prueba && segundos >= SEGUNDOS_PRUEBA && fase !== "terminada" && fase !== "inactivo") void colgarRef.current();
+  }, [prueba, segundos, fase]);
+
   // ---------- Vista ----------
 
   const activa = fase === "escuchando" || fase === "pensando" || fase === "tu_turno";
@@ -558,7 +572,15 @@ export default function Llamada({ broker, estiloBroker, contacto }: Props) {
   return (
     <main className="min-h-dvh bg-zinc-200/70 p-3 text-zinc-900 lg:h-dvh lg:overflow-hidden">
       <div className="flex h-full flex-col gap-3 lg:flex-row">
-        <BarraNavegacion activa="llamada" />
+        {prueba ? (
+          <nav className="flex shrink-0 items-center gap-3 rounded-3xl bg-white px-4 py-2 lg:w-16 lg:flex-col lg:px-0 lg:py-4">
+            <Link href="/" aria-label="CC, inicio"><Logo tamano={36} /></Link>
+            <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium lg:hidden">Llamada de prueba · 5 min</span>
+            <Link href="/entrar?modo=registro" className="anim-toque ml-auto rounded-full bg-black px-4 py-2 text-xs font-semibold text-white lg:hidden">Crear cuenta</Link>
+          </nav>
+        ) : (
+          <BarraNavegacion activa="llamada" />
+        )}
 
         {/* ------- Contenido ------- */}
         <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1fr)_340px] lg:grid-rows-[minmax(0,1.1fr)_minmax(0,1fr)]">
@@ -577,6 +599,7 @@ export default function Llamada({ broker, estiloBroker, contacto }: Props) {
                 <Pastilla oscuro={fase === "tu_turno"}>{etapa.nombre}</Pastilla>
                 <Pastilla oscuro={fase === "tu_turno"}>
                   {Math.floor(segundos / 60)}:{String(segundos % 60).padStart(2, "0")}
+                  {prueba && " / 5:00"}
                 </Pastilla>
                 <Pastilla oscuro={fase === "tu_turno"}>
                   {medVoz === null ? "— s" : `${(medVoz / 1000).toFixed(2)} s`}
@@ -665,8 +688,8 @@ export default function Llamada({ broker, estiloBroker, contacto }: Props) {
             <section className="flex min-h-[260px] flex-[5] flex-col rounded-3xl bg-white p-5 lg:min-h-0">
               <Encabezado titulo="Tareas y coach" />
               <div className="mt-3 min-h-0 flex-1 overflow-auto pr-1 text-sm">
-                {cargandoResumen && <p className="text-zinc-500">Preparando notas, tareas y coach…</p>}
-                {!resumen && !cargandoResumen && <p className="text-zinc-400">Al colgar aparecen aquí el resumen, las tareas y el coach.</p>}
+                {cargandoResumen && <p className="text-zinc-500">Preparando el resumen y las tareas…</p>}
+                {!resumen && !cargandoResumen && <p className="text-zinc-400">Aquí aparecen el resumen y las tareas de la llamada.</p>}
                 {resumen && (
                   <div className="space-y-4">
                     <p className="text-zinc-600">{resumen.resumen}</p>
@@ -719,7 +742,7 @@ export default function Llamada({ broker, estiloBroker, contacto }: Props) {
                     <div>
                       <p className="font-semibold">{cliente.nombre}</p>
                       <p className="text-xs text-zinc-500">{cliente.telefono} · {cliente.origen}</p>
-                      {!contacto && <p className="mt-1 inline-block rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-zinc-500">Práctica</p>}
+                      {!contacto && <p className="mt-1 inline-block rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-zinc-500">{prueba ? "Prueba · no se guarda" : "Práctica"}</p>}
                     </div>
                   </div>
                   <label className="block text-xs text-zinc-500">
@@ -806,7 +829,15 @@ export default function Llamada({ broker, estiloBroker, contacto }: Props) {
                   <span className={`absolute top-0.5 h-5 w-5 left-0.5 rounded-full bg-white transition-transform duration-150 ease-[var(--ease-enter)] ${autoTurnos ? "translate-x-5" : ""}`} />
                 </button>
               </label>
-              {activa ? (
+              {prueba && fase === "terminada" ? (
+                <div className="anim-tarjeta rounded-2xl bg-black p-4 text-white">
+                  <p className="font-serif text-2xl">Así se siente vender con CC</p>
+                  <p className="mt-1 text-xs text-zinc-400">Crea tu cuenta para guardar tus clientes, tus llamadas y tus tareas. Un solo plan: US$10 al mes.</p>
+                  <Link href="/entrar?modo=registro" className="anim-toque mt-3 block rounded-xl bg-white py-2.5 text-center text-sm font-semibold text-black">
+                    Crear mi cuenta
+                  </Link>
+                </div>
+              ) : activa ? (
                 <button onClick={() => void colgar()} className="anim-toque w-full rounded-2xl bg-black py-3 font-semibold text-white">
                   Colgar
                 </button>
@@ -820,6 +851,11 @@ export default function Llamada({ broker, estiloBroker, contacto }: Props) {
                 </button>
               )}
               {error && <p className="rounded-2xl border border-zinc-300 bg-zinc-50 p-2 text-xs text-zinc-700">⚠ {error}</p>}
+              {prueba && error.startsWith("Ya usaste") && (
+                <Link href="/entrar?modo=registro" className="anim-toque block rounded-2xl bg-black py-3 text-center text-sm font-semibold text-white">
+                  Crear mi cuenta
+                </Link>
+              )}
             </div>
           </section>
 
