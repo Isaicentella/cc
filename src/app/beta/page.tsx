@@ -24,7 +24,7 @@ export default function Beta() {
             Ayúdanos a construir <span className="italic text-beige">CC.</span>
           </p>
           <p className="mt-6 max-w-md text-lg text-cream/70">
-            Estamos abriendo CC a pocos brokers. Lo usas gratis en tus llamadas reales y nos cuentas qué funciona y qué no.
+            Estamos abriendo CC a pocos equipos que atienden llamadas. Lo usas gratis en tus llamadas reales y nos cuentas qué funciona y qué no.
           </p>
         </div>
         <ul className="relative grid grid-cols-3 gap-3 text-sm">

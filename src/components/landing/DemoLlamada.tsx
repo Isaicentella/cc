@@ -7,11 +7,11 @@ import { useEffect, useRef, useState } from "react";
 // pantalla. Sin JavaScript se ve la primera escena completa.
 
 const ESCENAS = [
-  { id: "ficha", corto: "Elige al cliente", texto: "Abres su ficha y la de la propiedad antes de marcar." },
+  { id: "ficha", corto: "Entra la llamada", texto: "CC abre el registro del cliente y te dice qué datos pedir." },
   { id: "escucha", corto: "Escucha la llamada", texto: "La llamada se escribe en vivo, separada entre tú y el cliente." },
-  { id: "responde", corto: "Responde al instante", texto: "El tema, las palabras exactas y los datos clave." },
-  { id: "tareas", corto: "Organiza tus tareas", texto: "Las tareas y los datos del cliente se anotan solos." },
-  { id: "historial", corto: "Queda en tu historial", texto: "Resumen, transcripción y nota de la llamada, para repasar." },
+  { id: "responde", corto: "Responde al instante", texto: "La solución, las palabras exactas y en qué paso del caso vas." },
+  { id: "tareas", corto: "Registra todo", texto: "Los datos del cliente y las tareas se anotan solos." },
+  { id: "historial", corto: "Reporte de la llamada", texto: "Resumen, cómo se resolvió y la transcripción completa." },
 ] as const;
 
 const DURACION = 5000; // cada escena dura 5 segundos y pasa sola
@@ -44,31 +44,31 @@ function Pantalla({ escena }: { escena: number }) {
       return (
         <div className="grid gap-3 sm:grid-cols-2">
           <Escalon i={0} className="rounded-2xl bg-white p-4">
-            <Etiqueta>Ficha del cliente</Etiqueta>
+            <Etiqueta>Registro del cliente</Etiqueta>
             <div className="mt-3 flex items-center gap-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-cream font-semibold">C</span>
               <div>
-                <p className="font-medium">Cliente</p>
-                <p className="text-xs text-zinc-500">Primer contacto</p>
+                <p className="font-medium">Cliente nuevo</p>
+                <p className="text-xs text-zinc-500">Llamada entrante</p>
               </div>
             </div>
             <div className="mt-3">
-              <Fila a="Busca" b="Por descubrir" />
-              <Fila a="Presupuesto" b="Por descubrir" />
-              <Fila a="Pago" b="Por descubrir" />
+              <Fila a="Nombre" b="Por pedir" />
+              <Fila a="Número de cuenta" b="Por pedir" />
+              <Fila a="Problema" b="Por descubrir" />
             </div>
           </Escalon>
           <Escalon i={1} className="rounded-2xl bg-white p-4">
-            <Etiqueta>Ficha de la propiedad</Etiqueta>
-            <div className="dl-casa mt-3 flex aspect-[16/7] items-center justify-center rounded-xl bg-cream">
-              <svg viewBox="0 0 24 24" className="h-10 w-10 text-ocean" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
-                <path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
-              </svg>
+            <Etiqueta>Pídele estos datos</Etiqueta>
+            <div className="mt-3 space-y-2 text-sm">
+              {["Su nombre", "Su número de cuenta", "Qué está pasando y desde cuándo"].map((t) => (
+                <div key={t} className="flex items-center gap-2.5 rounded-xl border border-zinc-200 px-3 py-2.5">
+                  <span className="h-4 w-4 rounded-full border border-zinc-300" />
+                  {t}
+                </div>
+              ))}
             </div>
-            <div className="mt-2">
-              <Fila a="Tipo" b="Apartamento" />
-              <Fila a="Estado" b="Disponible" />
-            </div>
+            <p className="mt-3 text-xs text-zinc-500">Tú los preguntas. CC los escribe.</p>
           </Escalon>
         </div>
       );
@@ -85,15 +85,15 @@ function Pantalla({ escena }: { escena: number }) {
           <div className="mt-4 space-y-2.5 text-sm">
             <Escalon i={0} className="max-w-[85%] rounded-2xl rounded-tl-md bg-zinc-100 px-3.5 py-2.5">
               <Etiqueta>Cliente</Etiqueta>
-              <p className="mt-0.5">Hola, vi el anuncio del apartamento.</p>
+              <p className="mt-0.5">Llevo dos días sin internet y nadie me resuelve.</p>
             </Escalon>
             <Escalon i={1} className="ml-auto max-w-[85%] rounded-2xl rounded-tr-md bg-ocean px-3.5 py-2.5 text-cream">
               <Etiqueta oscuro>Tú</Etiqueta>
-              <p className="mt-0.5">¡Qué bueno! ¿Lo busca para vivir o para invertir?</p>
+              <p className="mt-0.5">Lo siento mucho, lo vamos a resolver ahora. ¿Qué ha probado hasta ahora?</p>
             </Escalon>
             <Escalon i={2} className="max-w-[85%] rounded-2xl rounded-tl-md bg-zinc-100 px-3.5 py-2.5">
               <Etiqueta>Cliente</Etiqueta>
-              <p className="mt-0.5">Para vivir. ¿Y el mantenimiento qué incluye?</p>
+              <p className="mt-0.5">Ya reinicié el módem tres veces.</p>
             </Escalon>
           </div>
         </div>
@@ -103,18 +103,18 @@ function Pantalla({ escena }: { escena: number }) {
         <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr]">
           <Escalon i={0} className="rounded-2xl bg-ocean p-5 text-cream">
             <Etiqueta oscuro>Respuesta</Etiqueta>
-            <p className="mt-3 font-serif text-2xl leading-snug">Qué incluye el mantenimiento</p>
-            <p className="mt-2 text-sm text-cream/85">«Incluye seguridad las 24 horas, piscina, gimnasio y limpieza de las áreas comunes. ¿Qué es lo más importante para su familia?»</p>
+            <p className="mt-3 font-serif text-2xl leading-snug">Revisar la línea desde aquí</p>
+            <p className="mt-2 text-sm text-cream/85">«Gracias por intentarlo, eso me ayuda. Voy a revisar su línea desde aquí. ¿Me confirma si la luz de internet del módem está en rojo?»</p>
             <ul className="mt-3 flex flex-wrap gap-1.5 text-xs">
-              {["Seguridad 24/7", "Piscina y gimnasio", "Limpieza de áreas comunes"].map((p) => (
+              {["Revisión remota", "Luz roja: cambiar equipo", "Ya reinició el módem"].map((p) => (
                 <li key={p} className="flex items-center gap-1.5 rounded-full bg-cream/15 px-2.5 py-1"><span className="h-1 w-1 rounded-full bg-cream" />{p}</li>
               ))}
             </ul>
           </Escalon>
           <Escalon i={1} className="rounded-2xl bg-white p-4">
-            <Etiqueta>Guion de la llamada</Etiqueta>
+            <Etiqueta>Pasos del caso</Etiqueta>
             <ol className="mt-3 space-y-1.5 text-sm">
-              {["Saludo", "Descubrir qué busca", "Vivir o invertir", "Manejar objeciones", "Cerrar la visita"].map((p, i) => (
+              {["Saludar y calmar", "Pedir los datos", "Entender el problema", "Probar la solución", "Cerrar el caso"].map((p, i) => (
                 <li key={p} className={`flex items-center gap-2 rounded-lg px-2 py-1 ${i === 3 ? "dl-paso bg-cream font-medium" : i < 3 ? "text-zinc-400 line-through" : ""}`}>
                   <span className={`flex h-5 w-5 items-center justify-center rounded-full border text-[10px] ${i < 3 ? "border-ocean bg-ocean text-cream" : "border-zinc-300"}`}>{i < 3 ? "✓" : i + 1}</span>
                   {p}
@@ -130,7 +130,7 @@ function Pantalla({ escena }: { escena: number }) {
           <div className="rounded-2xl bg-white p-4">
             <Etiqueta>Tareas</Etiqueta>
             <div className="mt-3 space-y-2 text-sm">
-              {["Enviar la ficha de la propiedad", "Agendar la visita", "Llamar de nuevo en 3 días"].map((t, i) => (
+              {["Enviar el número de caso", "Mandar técnico si sigue igual", "Llamar mañana para confirmar"].map((t, i) => (
                 <Escalon key={t} i={i} className="flex items-center gap-2.5 rounded-xl border border-zinc-200 px-3 py-2.5">
                   <span className="dl-check flex h-5 w-5 items-center justify-center rounded-full bg-ocean text-[10px] text-cream" style={{ animationDelay: `${i * 320 + 250}ms` }}>✓</span>
                   {t}
@@ -139,11 +139,11 @@ function Pantalla({ escena }: { escena: number }) {
             </div>
           </div>
           <Escalon i={1} className="rounded-2xl bg-white p-4">
-            <Etiqueta>Ficha del cliente · al día</Etiqueta>
+            <Etiqueta>Registro del cliente · al día</Etiqueta>
             <div className="mt-3">
-              <Fila a="Busca" b="Apartamento para vivir" />
-              <Fila a="Le importa" b="Mantenimiento" />
-              <Fila a="Etapa" b="Agendar visita" />
+              <Fila a="Problema" b="Sin internet hace 2 días" />
+              <Fila a="Ya probó" b="Reiniciar el módem" />
+              <Fila a="Estado" b="En revisión" />
             </div>
           </Escalon>
         </div>
@@ -156,21 +156,22 @@ function Pantalla({ escena }: { escena: number }) {
               <Escalon key={d} i={i} className={`flex items-center gap-3 rounded-2xl p-3 ${i === 0 ? "bg-ocean text-cream" : "bg-white"}`}>
                 <span className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold ${i === 0 ? "bg-cream text-ocean" : "bg-cream"}`}>C</span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium">Llamada · {d}</p>
-                  <p className={`text-xs ${i === 0 ? "text-cream/70" : "text-zinc-500"}`}>Resumen y transcripción</p>
+                  <p className="text-sm font-medium">Caso · {d}</p>
+                  <p className={`text-xs ${i === 0 ? "text-cream/70" : "text-zinc-500"}`}>{["Sin internet", "Cambio de plan", "Factura duplicada"][i]}</p>
                 </div>
-                <span className="font-semibold">{["8", "7", "9"][i]}</span>
+                <span className="text-xs">{["Resuelto", "Resuelto", "En revisión"][i]}</span>
               </Escalon>
             ))}
           </div>
           <Escalon i={1} className="rounded-2xl bg-white p-4">
-            <Etiqueta>Resumen</Etiqueta>
-            <p className="mt-2 text-sm">Busca apartamento para vivir. Le importa el mantenimiento. Quedó en agendar visita.</p>
+            <Etiqueta>Reporte</Etiqueta>
+            <p className="mt-2 text-sm">Sin internet hace 2 días. Ya había reiniciado el módem. Se revisó la línea en remoto y se cambió el equipo.</p>
+            <p className="mt-2 text-sm"><b>Cómo se resolvió:</b> cambio de módem por luz roja.</p>
             <div className="mt-3 border-t border-zinc-200 pt-3">
               <Etiqueta>Transcripción</Etiqueta>
               <div className="mt-2 space-y-1 text-xs text-zinc-600">
-                <p><b className="text-zinc-900">Cliente:</b> Hola, vi el anuncio del apartamento.</p>
-                <p><b className="text-zinc-900">Tú:</b> ¡Qué bueno! ¿Lo busca para vivir o para invertir?</p>
+                <p><b className="text-zinc-900">Cliente:</b> Llevo dos días sin internet y nadie me resuelve.</p>
+                <p><b className="text-zinc-900">Tú:</b> Lo siento mucho, lo vamos a resolver ahora.</p>
                 <p className="text-zinc-400">…</p>
               </div>
             </div>

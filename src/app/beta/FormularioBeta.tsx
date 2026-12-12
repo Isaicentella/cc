@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
-const LLAMADAS = ["Menos de 10", "10 a 30", "30 a 60", "Más de 60"];
+const LLAMADAS = ["Menos de 20", "20 a 50", "50 a 100", "Más de 100"];
 
 const campo =
   "mt-1.5 block w-full rounded-2xl border border-zinc-300 bg-white px-4 py-3 text-base text-zinc-900 outline-none transition-colors duration-150 focus:border-ocean";
@@ -63,12 +63,12 @@ export function FormularioBeta() {
             <input name="telefono" type="tel" maxLength={40} placeholder="Número" className={campo} />
           </label>
           <label className="block text-xs font-medium text-zinc-500">
-            Agencia <span className="text-zinc-400">(opcional)</span>
-            <input name="agencia" maxLength={120} placeholder="Agencia o empresa" className={campo} />
+            Empresa <span className="text-zinc-400">(opcional)</span>
+            <input name="agencia" maxLength={120} placeholder="Empresa" className={campo} />
           </label>
         </div>
         <label className="block text-xs font-medium text-zinc-500">
-          Llamadas con clientes por semana
+          Llamadas que atiendes por día
           <select name="llamadas" defaultValue="" className={campo}>
             <option value="" disabled>
               Elige una opción
