@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* ---------- Movimiento (ver ANIMATIONS.md) ---------- */
+:root {
+  --dur-instant: 100ms;
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+  --dur-slow: 320ms;
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.5, 0, 0.75, 0);
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --distance-sm: 4px;
+  --distance-md: 8px;
+  --press-scale: 0.97;
+}
+
+@keyframes entrar {
+  from { opacity: 0; transform: translateY(var(--distance-md)); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes entrar-corto {
+  from { opacity: 0; transform: translateY(var(--distance-sm)); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Tarjeta nueva: el título entra y el guion lo sigue 40 ms después. */
+.anim-tarjeta { animation: entrar var(--dur-slow) var(--ease-enter) both; }
+.anim-tarjeta-guion { animation: entrar var(--dur-slow) var(--ease-enter) 40ms both; }
+/* Línea nueva de la transcripción o elemento de lista. */
+.anim-linea { animation: entrar-corto var(--dur-base) var(--ease-enter) both; }
+/* Respuesta al toque. */
+.anim-toque { transition: transform var(--dur-instant) var(--ease-enter); }
+.anim-toque:active:not(:disabled) { transform: scale(var(--press-scale)); }
+/* Cambio de turno: el panel pasa a negro. */
+.anim-turno { transition: background-color var(--dur-base) linear, color var(--dur-base) linear; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-tarjeta, .anim-tarjeta-guion, .anim-linea { animation-name: aparecer; }
+  .anim-toque:active:not(:disabled) { transform: none; }
+}
+@keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
