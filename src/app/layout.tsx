@@ -25,7 +25,7 @@ export const viewport = { width: "device-width", initialScale: 1, viewportFit: "
 
 export const metadata: Metadata = {
   title: "CC",
-  description: "CC: tu asistente en vivo para cada llamada. Escucha, te da la respuesta y registra al cliente y el caso.",
+  description: "CC: tu asistente de IA en vivo para llamadas de ventas y soporte. Escucha, te da la respuesta y registra al cliente y el caso.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -6,9 +6,9 @@ import { Movimiento } from "@/components/Movimiento";
 import { DemoLlamada } from "@/components/landing/DemoLlamada";
 
 export const metadata: Metadata = {
-  title: "CC · Tu asistente en vivo para cada llamada",
+  title: "CC · Asistente de IA en vivo para llamadas de ventas y soporte",
   description:
-    "CC es un asistente en vivo para quienes atienden llamadas: escucha a la persona que llama, te da la respuesta, registra al cliente y deja el reporte de cada llamada mientras hablas.",
+    "CC es un asistente de IA en vivo para llamadas de ventas y soporte: escucha a la persona que llama, te da la respuesta, registra al cliente y deja el reporte de cada llamada mientras hablas.",
 };
 
 const VERBOS = [
@@ -143,7 +143,7 @@ export default function Landing() {
             <div>
               <p className="lx-entra flex items-center gap-3 font-mono text-xs uppercase tracking-[0.2em] text-beige">
                 <span className="lx-late inline-block h-2 w-2 rounded-full bg-beige text-beige" />
-                Asistente en vivo para llamadas
+                Asistente de IA en vivo · Ventas y soporte
                 <span className="rounded-full border border-beige/40 px-2 py-0.5 text-[10px] tracking-[0.15em]">Beta</span>
               </p>
               <h1 className="mt-5 font-serif text-6xl leading-[0.98] sm:text-7xl lg:text-8xl">
@@ -396,7 +396,7 @@ export default function Landing() {
                 Gratis <span className="text-3xl italic text-zinc-500">durante la beta</span>
               </p>
               <p className="mt-5 max-w-md text-zinc-600">
-                CC está en beta. Estamos abriendo el acceso a pocos equipos que atienden llamadas para que lo usen en llamadas
+                CC está en beta. Estamos abriendo el acceso a pocos equipos de ventas y soporte para que lo usen en llamadas
                 reales y nos digan qué funciona y qué mejorar. Pides tu acceso, lo revisamos y te avisamos.
               </p>
               <Link href="/beta" className="lx-boton anim-toque mt-8 inline-flex items-center gap-2 rounded-full bg-ocean px-8 py-4 text-sm font-semibold text-cream">
@@ -438,7 +438,7 @@ export default function Landing() {
 
       <footer className="flex flex-wrap items-center justify-between gap-4 px-8 pb-10 text-xs text-zinc-500">
         <Logo tamano={24} conTexto />
-        <span>Hecho en Panamá para quienes atienden llamadas.</span>
+        <span>Hecho en Panamá para equipos de ventas y soporte.</span>
       </footer>
     </div>
   );
