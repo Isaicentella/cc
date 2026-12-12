@@ -62,7 +62,7 @@ function useOscuro() {
 }
 
 /** Contenido del panel: enlaces, tema y perfil. `abierto` = con nombres. */
-function Contenido({ activa, abierto, alCerrar, oscuro, alternar }: { activa: Seccion; abierto: boolean; alCerrar?: () => void; oscuro: boolean; alternar: () => void }) {
+function Contenido({ activa, abierto, alCerrar, oscuro, alternar }: { activa?: Seccion; abierto: boolean; alCerrar?: () => void; oscuro: boolean; alternar: () => void }) {
   const fila = (activo: boolean) =>
     `flex h-11 items-center gap-3 rounded-full transition-colors duration-150 ${abierto ? "px-3.5" : "w-11 justify-center"} ${
       activo ? "bg-black text-white" : "text-zinc-600 hover:bg-zinc-100"
@@ -99,7 +99,7 @@ function Contenido({ activa, abierto, alCerrar, oscuro, alternar }: { activa: Se
   );
 }
 
-export function BarraNavegacion({ activa }: { activa: Seccion }) {
+export function BarraNavegacion({ activa }: { activa?: Seccion }) {
   const [abierto, setAbierto] = useState(true); // computadora: con nombres
   const [movil, setMovil] = useState(false); // teléfono: panel visible
   const { oscuro, alternar } = useOscuro();

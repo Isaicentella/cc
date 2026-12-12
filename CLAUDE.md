@@ -12,4 +12,4 @@ CC = Common + Compliment: la técnica de encontrar algo en común con el cliente
 - Textos: sin nombres ni datos ficticios en la interfaz (placeholders genéricos: «Nombre», «Zona o barrio»). Subtítulos y etiquetas con mayúscula inicial. Lo que aún no existe se muestra con la etiqueta «Pronto».
 - Perfil (menú): solo «Configuraciones» y «Cerrar sesión».
 - Guías del dueño (léelas antes de tocar esas áreas): `docs/WEB-MOTION.md` (landing y movimiento, clases `lx-`), `docs/ONBOARDING.md`, `docs/SETTINGS-Y-TEMA.md` (tema por cookie `tema` + `data-theme`; tokens `--c-*` en `globals.css`; la landing y el login llevan `.tema-claro`), `docs/MOBILE-WEBAPP.md`.
-- Plan de negocio: una llamada de prueba sin cuenta, luego crear cuenta, y un solo plan de US$10 al mes (pendiente de construir).
+- Plan de negocio: **beta privada y gratis** (desde 12 dic 2026). Sin precio ni registro abierto: la gente pide acceso en /beta e Isai aprueba en /solicitudes. La llamada de prueba sin cuenta está cerrada. Plan completo: `docs/BETA-Y-SALIDA-AL-MERCADO.md`.

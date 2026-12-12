@@ -581,7 +581,7 @@ export default function Llamada({ broker, estiloBroker, contacto, prueba = false
           <nav className="flex shrink-0 items-center gap-3 rounded-3xl bg-white px-4 py-2 lg:w-16 lg:flex-col lg:px-0 lg:py-4">
             <Link href="/" aria-label="CC, inicio"><Logo tamano={36} /></Link>
             <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium lg:hidden">Llamada de prueba · 5 min</span>
-            <Link href="/entrar?modo=registro" className="anim-toque ml-auto rounded-full bg-black px-4 py-2 text-xs font-semibold text-white lg:hidden">Crear cuenta</Link>
+            <Link href="/beta" className="anim-toque ml-auto rounded-full bg-black px-4 py-2 text-xs font-semibold text-white lg:hidden">Solicitar acceso</Link>
           </nav>
         ) : (
           <BarraNavegacion activa="llamada" />
@@ -869,9 +869,9 @@ export default function Llamada({ broker, estiloBroker, contacto, prueba = false
               {prueba && fase === "terminada" ? (
                 <div className="anim-tarjeta rounded-2xl bg-black p-4 text-white">
                   <p className="font-serif text-2xl">Así se siente vender con CC</p>
-                  <p className="mt-1 text-xs text-zinc-400">Crea tu cuenta para guardar tus clientes, tus llamadas y tus tareas. Un solo plan: US$10 al mes.</p>
-                  <Link href="/entrar?modo=registro" className="anim-toque mt-3 block rounded-xl bg-white py-2.5 text-center text-sm font-semibold text-black">
-                    Crear mi cuenta
+                  <p className="mt-1 text-xs text-zinc-400">Solicita tu acceso a la beta para guardar tus clientes, tus llamadas y tus tareas. Es gratis mientras dure la beta.</p>
+                  <Link href="/beta" className="anim-toque mt-3 block rounded-xl bg-white py-2.5 text-center text-sm font-semibold text-black">
+                    Solicitar acceso
                   </Link>
                 </div>
               ) : activa ? (
@@ -889,8 +889,8 @@ export default function Llamada({ broker, estiloBroker, contacto, prueba = false
               )}
               {error && <p className="rounded-2xl border border-zinc-300 bg-zinc-50 p-2 text-xs text-zinc-700">⚠ {error}</p>}
               {prueba && error.startsWith("Ya usaste") && (
-                <Link href="/entrar?modo=registro" className="anim-toque block rounded-2xl bg-black py-3 text-center text-sm font-semibold text-white">
-                  Crear mi cuenta
+                <Link href="/beta" className="anim-toque block rounded-2xl bg-black py-3 text-center text-sm font-semibold text-white">
+                  Solicitar acceso
                 </Link>
               )}
             </div>

@@ -7,6 +7,7 @@ import { GoogleGenAI } from "@google/genai";
 // servidor; el navegador solo recibe un token de un uso.
 
 const MODEL = "gemini-transcribe-live-1";
+const PRUEBA_ABIERTA = false;
 
 // Palabras que el transcriptor debe reconocer bien.
 const VOCABULARIO = [
@@ -16,10 +17,11 @@ const VOCABULARIO = [
 ];
 
 export async function POST() {
-  // Con cuenta: llamada normal. Sin cuenta: una sola llamada de prueba de 5 minutos.
+  // Beta privada: solo quien tiene acceso. La llamada de prueba sin cuenta está
+  // cerrada; para reabrirla, pon PRUEBA_ABIERTA en true.
   const conCuenta = !!(await usuarioPermitido());
-  if (!conCuenta && !(await iniciarPrueba())) {
-    return Response.json({ error: "Ya usaste tu llamada de prueba. Crea tu cuenta para seguir con CC.", prueba: "usada" }, { status: 403 });
+  if (!conCuenta && !(PRUEBA_ABIERTA && (await iniciarPrueba()))) {
+    return Response.json({ error: "CC está en beta privada. Solicita tu acceso para usarlo.", prueba: "cerrada" }, { status: 403 });
   }
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {

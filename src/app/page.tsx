@@ -112,14 +112,14 @@ export default function Landing() {
             <a href="#que-hace" className="transition-colors duration-150 hover:text-ocean">Qué hace</a>
             <a href="#demo" className="transition-colors duration-150 hover:text-ocean">Demo</a>
             <a href="#funciones" className="transition-colors duration-150 hover:text-ocean">Funciones</a>
-            <a href="#precio" className="transition-colors duration-150 hover:text-ocean">Precio</a>
+            <a href="#beta" className="transition-colors duration-150 hover:text-ocean">Beta</a>
           </div>
           <div className="flex items-center gap-1">
             <Link href="/inicio" className="rounded-full px-4 py-2 text-sm font-medium transition-colors duration-150 hover:bg-zinc-100">
               Entrar
             </Link>
-            <Link href="/entrar?modo=registro" className="anim-toque rounded-full bg-ocean px-4 py-2 text-sm font-medium text-cream">
-              Crear cuenta
+            <Link href="/beta" className="anim-toque rounded-full bg-ocean px-4 py-2 text-sm font-medium text-cream">
+              Solicitar acceso
             </Link>
           </div>
         </nav>
@@ -134,6 +134,7 @@ export default function Landing() {
               <p className="lx-entra flex items-center gap-3 font-mono text-xs uppercase tracking-[0.2em] text-beige">
                 <span className="lx-late inline-block h-2 w-2 rounded-full bg-beige text-beige" />
                 Asistente de ventas en vivo
+                <span className="rounded-full border border-beige/40 px-2 py-0.5 text-[10px] tracking-[0.15em]">Beta</span>
               </p>
               <h1 className="mt-5 font-serif text-6xl leading-[0.98] sm:text-7xl lg:text-8xl">
                 <span className="lx-linea"><span>Vende mejor</span></span>
@@ -143,8 +144,8 @@ export default function Landing() {
                 CC escucha tu llamada, te dice qué responder y organiza tus clientes y tareas. Todo mientras hablas.
               </p>
               <div className="lx-entra mt-8 flex flex-wrap gap-3" style={{ "--i": 2 } as React.CSSProperties}>
-                <Link href="/probar" className="lx-boton anim-toque flex items-center gap-2 rounded-full bg-cream px-6 py-3.5 text-sm font-semibold text-ocean">
-                  Probar una llamada gratis <Flecha />
+                <Link href="/beta" className="lx-boton anim-toque flex items-center gap-2 rounded-full bg-cream px-6 py-3.5 text-sm font-semibold text-ocean">
+                  Solicitar acceso a la beta <Flecha />
                 </Link>
                 <a href="#como-funciona" className="anim-toque rounded-full border border-cream/30 px-6 py-3.5 text-sm font-semibold text-cream transition-colors duration-150 hover:bg-cream/10">
                   Ver cómo funciona
@@ -367,19 +368,40 @@ export default function Landing() {
           </p>
         </section>
 
-        {/* Precio */}
-        <section id="precio" className="mx-auto max-w-6xl scroll-mt-24 px-3 pb-10">
-          <div data-lx className="flex flex-wrap items-end justify-between gap-8 rounded-[2rem] bg-white p-8 sm:p-12">
+        {/* Beta */}
+        <section id="beta" className="mx-auto max-w-6xl scroll-mt-24 px-3 pb-10">
+          <div data-lx className="grid gap-10 rounded-[2rem] bg-white p-8 sm:p-12 lg:grid-cols-[1.2fr_1fr]">
             <div>
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-zinc-500">Precio</p>
-              <p className="mt-4 font-serif text-7xl leading-none">
-                US$10 <span className="text-3xl text-zinc-500">al mes</span>
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-zinc-500">Beta privada</p>
+              <p className="mt-4 font-serif text-6xl leading-none sm:text-7xl">
+                Gratis <span className="text-3xl italic text-zinc-500">durante la beta</span>
               </p>
-              <p className="mt-4 max-w-md text-sm text-zinc-600">Un solo plan. Todo incluido: llamadas en vivo, clientes y tareas. Tu primera llamada de 5 minutos es gratis y sin cuenta.</p>
+              <p className="mt-5 max-w-md text-zinc-600">
+                CC está en beta. Estamos abriendo el acceso a pocos brokers para que lo usen en llamadas reales y nos digan qué
+                funciona y qué mejorar. Pides tu acceso, lo revisamos y te avisamos.
+              </p>
+              <Link href="/beta" className="lx-boton anim-toque mt-8 inline-flex items-center gap-2 rounded-full bg-ocean px-8 py-4 text-sm font-semibold text-cream">
+                Solicitar acceso <Flecha />
+              </Link>
             </div>
-            <Link href="/probar" className="lx-boton anim-toque flex items-center gap-2 rounded-full bg-ocean px-8 py-4 text-sm font-semibold text-cream">
-              Probar una llamada gratis <Flecha />
-            </Link>
+            <div>
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-zinc-500">Lo que viene</p>
+              <ul className="mt-4 space-y-2">
+                {[
+                  ["Conecta tu CRM", "Tus clientes y su historial, dentro de CC."],
+                  ["Conecta tu WhatsApp", "Tus conversaciones y seguimientos en el mismo lugar."],
+                  ["Fichas de propiedades", "La información de cada propiedad lista en la llamada."],
+                ].map(([t, d]) => (
+                  <li key={t} className="flex items-start gap-3 rounded-2xl border border-zinc-200 p-4">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium">{t}</p>
+                      <p className="mt-0.5 text-sm text-zinc-500">{d}</p>
+                    </div>
+                    <span className="rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-500">Pronto</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </section>
 
@@ -389,8 +411,8 @@ export default function Landing() {
           <h2 data-lx className="mt-8 font-serif text-5xl sm:text-6xl">
             Tu próxima llamada, <span className="italic">con CC.</span>
           </h2>
-          <Link data-lx href="/probar" className="lx-boton anim-toque mt-8 flex items-center gap-2 rounded-full bg-ocean px-8 py-4 text-sm font-semibold text-cream">
-            Probar una llamada gratis <Flecha />
+          <Link data-lx href="/beta" className="lx-boton anim-toque mt-8 flex items-center gap-2 rounded-full bg-ocean px-8 py-4 text-sm font-semibold text-cream">
+            Solicitar acceso a la beta <Flecha />
           </Link>
         </section>
       </main>

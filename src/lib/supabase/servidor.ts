@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
-import { correoPermitido } from "./permitido";
+import { tieneAcceso } from "./permitido";
 
 export async function supabaseServidor() {
   const almacen = await cookies();
@@ -26,7 +26,7 @@ export async function supabaseServidor() {
 export async function usuarioPermitido() {
   const supabase = await supabaseServidor();
   const { data } = await supabase.auth.getUser();
-  return data.user && correoPermitido(data.user.email) ? data.user : null;
+  return data.user && (await tieneAcceso(supabase, data.user.email)) ? data.user : null;
 }
 
 /** Para las páginas: devuelve el perfil del broker, o null si no completó la bienvenida. */

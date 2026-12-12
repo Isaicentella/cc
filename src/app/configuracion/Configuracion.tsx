@@ -1,9 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import { BarraNavegacion } from "@/components/BarraNavegacion";
 import { Tema } from "@/components/Tema";
 import { guardarPerfil, type Perfil } from "@/lib/datos";
+import { supabaseNavegador } from "@/lib/supabase/navegador";
+
+/** ¿Quien mira es admin de la beta? (puede revisar solicitudes) */
+function useAdmin() {
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => {
+    void supabaseNavegador().rpc("es_admin").then(({ data }) => setAdmin(data === true));
+  }, []);
+  return admin;
+}
 
 // Configuraciones: tu perfil, cómo trabajas, el tema, el plan y la cuenta.
 // Cada tarjeta guarda lo suyo; el tema cambia al instante.
@@ -45,6 +56,7 @@ function Chips({ valor, opciones, cambiar }: { valor: string; opciones: [string,
 }
 
 export default function Configuracion({ perfil, correo }: { perfil: Perfil; correo: string }) {
+  const admin = useAdmin();
   const [guardado, setGuardado] = useState(perfil);
   const [p, setP] = useState(perfil);
   const [estado, setEstado] = useState<"" | "guardando" | "guardado">("");
@@ -126,8 +138,13 @@ export default function Configuracion({ perfil, correo }: { perfil: Perfil; corr
             <Tema />
           </Tarjeta>
 
-          <Tarjeta titulo="Plan" nota="Un solo plan: US$10 al mes." extra={<span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-500">Pronto</span>}>
-            <p className="rounded-2xl border border-dashed border-zinc-300 p-4 text-sm text-zinc-500">Aquí vas a ver tu plan, tus recibos y la fecha de tu próximo pago.</p>
+          <Tarjeta titulo="Plan" nota="Beta privada: gratis mientras dure la beta." extra={<span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-500">Beta</span>}>
+            <p className="rounded-2xl border border-dashed border-zinc-300 p-4 text-sm text-zinc-500">Gracias por probar CC. Cuéntanos qué funciona y qué no: con tu opinión lo mejoramos.</p>
+            {admin && (
+              <Link href="/solicitudes" className="anim-toque mt-3 inline-flex rounded-full bg-black px-5 py-2.5 text-sm font-medium text-white">
+                Ver solicitudes de la beta
+              </Link>
+            )}
           </Tarjeta>
 
           <Tarjeta titulo="Avisos" nota="Recordatorios de tus tareas en este dispositivo." extra={<span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-500">Pronto</span>}>

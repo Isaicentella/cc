@@ -5,6 +5,7 @@ import Estudio from "@/app/estudio/Estudio";
 import Llamada from "@/app/llamada/Llamada";
 import Bienvenida from "@/app/bienvenida/Bienvenida";
 import { Pronto } from "@/components/Pronto";
+import { Solicitudes } from "@/app/solicitudes/Solicitudes";
 import type { Perfil } from "@/lib/datos";
 
 // SOLO EN DESARROLLO: muestra las pantallas con sesión sin iniciar sesión,
@@ -22,6 +23,10 @@ export default async function Page({ params }: { params: Promise<{ pantalla: str
     case "estudio": return <Estudio />;
     case "llamada": return <Llamada broker="Nombre" estiloBroker="" contacto={null} />;
     case "bienvenida": return <Bienvenida correo="correo@ejemplo.com" />;
+    case "solicitudes": return <Solicitudes iniciales={[
+      { id: "1", creada: new Date().toISOString(), nombre: "Nombre", correo: "correo@ejemplo.com", telefono: "Número", agencia: "Agencia", llamadas: "10 a 30", mensaje: "Lo que la persona escribió.", estado: "pendiente" },
+      { id: "2", creada: new Date().toISOString(), nombre: "Nombre", correo: "otro@ejemplo.com", telefono: null, agencia: null, llamadas: null, mensaje: null, estado: "aprobada" },
+    ]} />;
     case "propiedades": return <Pronto activa="propiedades" titulo="Propiedades" texto="Aquí vas a guardar las propiedades que vendes o alquilas, para que CC tenga los datos a la mano durante la llamada." items={["Ficha de cada propiedad", "Precio, metros y recámaras", "Amenidades y condiciones", "Lo que falta confirmar con el dueño"]} />;
     default: notFound();
   }

@@ -1,11 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { correoPermitido } from "@/lib/supabase/permitido";
+import { tieneAcceso } from "@/lib/supabase/permitido";
 
 // Renueva la sesión de Supabase y manda a /entrar a quien no la tiene.
 // La portada (/) es pública: es la landing page.
 // Las rutas /api comprueban el usuario por su cuenta (usuarioPermitido).
-const PUBLICAS = ["/entrar", "/auth", "/probar"];
+const PUBLICAS = ["/entrar", "/auth", "/beta", "/probar"];
 
 export async function proxy(request: NextRequest) {
   let respuesta = NextResponse.next({ request });
@@ -25,10 +25,12 @@ export async function proxy(request: NextRequest) {
   );
   const { data } = await supabase.auth.getUser();
   const ruta = request.nextUrl.pathname;
-  const permitido = !!data.user && correoPermitido(data.user.email);
   const vista = process.env.NODE_ENV === "development" && ruta.startsWith("/vista/");
   const publica = ruta === "/" || vista || PUBLICAS.some((p) => ruta.startsWith(p));
-  if (!permitido && !ruta.startsWith("/api") && !publica) {
+  if (publica || ruta.startsWith("/api")) return respuesta;
+  // Beta privada: entra quien está en ALLOWED_EMAILS o tiene la solicitud aprobada.
+  const permitido = !!data.user && (await tieneAcceso(supabase, data.user.email));
+  if (!permitido) {
     const url = request.nextUrl.clone();
     url.pathname = "/entrar";
     url.search = data.user ? "?error=permiso" : "";

@@ -9,14 +9,15 @@ import { supabaseNavegador } from "@/lib/supabase/navegador";
 
 const ERRORES: Record<string, string> = {
   enlace: "El enlace ya no sirve. Pide otro.",
-  permiso: "Tu cuenta ya está creada. El plan de US$10 al mes se activa pronto: por ahora CC está en acceso privado.",
+  permiso: "CC está en beta privada y tu correo aún no tiene acceso. Solicítalo y te avisamos cuando esté listo.",
   google: "No se pudo entrar con Google. Prueba otra vez o usa tu correo.",
 };
 
 function Formulario() {
   const params = useSearchParams();
   const error = params.get("error");
-  const [registro, setRegistro] = useState(params.get("modo") === "registro");
+  // Beta privada: no hay registro abierto. Quien tiene acceso entra con su correo.
+  const registro = false;
   const [recordado, setRecordado] = useState<{ nombre: string; correo: string } | null>(() => {
     try {
       return typeof window === "undefined" ? null : JSON.parse(localStorage.getItem("cc-usuario") ?? "null");
@@ -67,26 +68,8 @@ function Formulario() {
     );
   }
 
-  const pestañas: [boolean, string][] = [
-    [false, "Entrar"],
-    [true, "Crear cuenta"],
-  ];
-
   return (
     <div className="anim-linea">
-      <div className="mb-8 grid grid-cols-2 rounded-full bg-zinc-100 p-1 text-sm font-medium">
-        {pestañas.map(([valor, texto]) => (
-          <button
-            key={texto}
-            type="button"
-            onClick={() => setRegistro(valor)}
-            className={`rounded-full py-2 transition-colors duration-150 ${registro === valor ? "bg-white shadow-sm" : "text-zinc-500"}`}
-          >
-            {texto}
-          </button>
-        ))}
-      </div>
-
       <h2 className="font-serif text-4xl">{recordado && !registro ? `Hola de nuevo, ${recordado.nombre}` : registro ? "Crea tu cuenta" : "Entra a CC"}</h2>
       <p className="mt-2 text-sm text-zinc-500">
         {recordado && !registro ? (
@@ -145,6 +128,12 @@ function Formulario() {
         </button>
       </form>
       {falla && <p className="mt-4 rounded-2xl bg-zinc-100 p-3 text-xs text-zinc-700">⚠ {falla}</p>}
+      <p className="mt-6 text-xs text-zinc-400">
+        CC está en beta privada.{" "}
+        <Link href="/beta" className="underline">
+          Solicita tu acceso
+        </Link>
+      </p>
     </div>
   );
 }
