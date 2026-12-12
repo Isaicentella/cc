@@ -14,7 +14,7 @@ const ESCENAS = [
   { id: "historial", corto: "Queda en tu historial", texto: "Resumen, transcripción y nota de la llamada, para repasar." },
 ] as const;
 
-const DURACION = 2000; // cada escena dura 2 segundos y pasa sola
+const DURACION = 5000; // cada escena dura 5 segundos y pasa sola
 
 const Etiqueta = ({ children, oscuro = false }: { children: React.ReactNode; oscuro?: boolean }) => (
   <span className={`font-mono text-[10px] uppercase tracking-wider ${oscuro ? "text-beige" : "text-zinc-500"}`}>{children}</span>
@@ -32,7 +32,7 @@ function Fila({ a, b }: { a: string; b: string }) {
 /** Cada hijo entra con un pequeño escalón. */
 function Escalon({ i, children, className = "" }: { i: number; children: React.ReactNode; className?: string }) {
   return (
-    <div className={`dl-entra ${className}`} style={{ animationDelay: `${i * 220}ms` }}>
+    <div className={`dl-entra ${className}`} style={{ animationDelay: `${i * 320}ms` }}>
       {children}
     </div>
   );
@@ -132,7 +132,7 @@ function Pantalla({ escena }: { escena: number }) {
             <div className="mt-3 space-y-2 text-sm">
               {["Enviar la ficha de la propiedad", "Agendar la visita", "Llamar de nuevo en 3 días"].map((t, i) => (
                 <Escalon key={t} i={i} className="flex items-center gap-2.5 rounded-xl border border-zinc-200 px-3 py-2.5">
-                  <span className="dl-check flex h-5 w-5 items-center justify-center rounded-full bg-ocean text-[10px] text-cream" style={{ animationDelay: `${i * 220 + 200}ms` }}>✓</span>
+                  <span className="dl-check flex h-5 w-5 items-center justify-center rounded-full bg-ocean text-[10px] text-cream" style={{ animationDelay: `${i * 320 + 250}ms` }}>✓</span>
                   {t}
                 </Escalon>
               ))}
