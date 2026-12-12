@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { correoPermitido } from "@/lib/supabase/permitido";
 
 // Renueva la sesión de Supabase y manda a /entrar a quien no la tiene.
+// La portada (/) es pública: es la landing page.
 // Las rutas /api comprueban el usuario por su cuenta (usuarioPermitido).
 const PUBLICAS = ["/entrar", "/auth"];
 
@@ -25,7 +26,8 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getUser();
   const ruta = request.nextUrl.pathname;
   const permitido = !!data.user && correoPermitido(data.user.email);
-  if (!permitido && !ruta.startsWith("/api") && !PUBLICAS.some((p) => ruta.startsWith(p))) {
+  const publica = ruta === "/" || PUBLICAS.some((p) => ruta.startsWith(p));
+  if (!permitido && !ruta.startsWith("/api") && !publica) {
     const url = request.nextUrl.clone();
     url.pathname = "/entrar";
     url.search = data.user ? "?error=permiso" : "";

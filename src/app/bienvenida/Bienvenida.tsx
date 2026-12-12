@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { crearContacto, guardarPerfil } from "@/lib/datos";
+import { Logo } from "@/components/Logo";
 
 // Bienvenida en 3 pasos: quién eres, cómo trabajas y tu primer contacto.
 // Con esto CC te presenta bien en el saludo y adapta el tono del guion.
@@ -74,7 +75,7 @@ export default function Bienvenida({ correo }: { correo: string }) {
     <main className="flex min-h-screen items-center justify-center bg-zinc-200/70 p-4 text-zinc-900">
       <form onSubmit={seguir} className="w-full max-w-lg rounded-3xl bg-white p-8">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-black text-sm font-bold text-white">CC</div>
+          <Logo tamano={44} conTexto />
           <div className="ml-auto flex gap-1.5">
             {PASOS.map((p, i) => (
               <span key={p} title={p} className={`h-1.5 w-8 rounded-full transition-colors duration-200 ${i <= paso ? "bg-black" : "bg-zinc-200"}`} />

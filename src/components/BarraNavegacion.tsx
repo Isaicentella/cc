@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/Logo";
 
 // Barra fina de la izquierda, compartida por todas las pantallas.
 
@@ -36,7 +37,7 @@ function Item({ href, icono, titulo, activo }: { href?: string; icono: string; t
 export function BarraNavegacion({ activa }: { activa: Seccion }) {
   return (
     <nav className="hidden w-16 shrink-0 flex-col items-center gap-2 rounded-3xl bg-white py-4 lg:flex">
-      <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-black text-sm font-bold text-white">CC</div>
+      <Logo tamano={40} className="mb-3" />
       <Item href="/inicio" icono="inicio" titulo="Inicio" activo={activa === "inicio"} />
       <Item href="/llamada" icono="fono" titulo="Llamada en vivo" activo={activa === "llamada"} />
       <Item icono="casa" titulo="Propiedades (pronto)" />
