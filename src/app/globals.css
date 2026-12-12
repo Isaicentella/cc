@@ -193,3 +193,17 @@ body {
   .lx-linea > span, .lx-entra, .lx-flota, .lx-aro, .lx-late::after, .lx-palabras > span, .lx-cinta, .lx-onda > i, .lx-brillo,   .lx-esc1, .lx-esc2, .lx-esc3 { animation: none; opacity: 1; }
   [data-lx] { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; }
 }
+
+/* Demo de la llamada en la landing (prefijo dl-). */
+@keyframes dl-entra { from { opacity: 0; transform: translateY(14px) scale(.98); filter: blur(4px); } }
+@keyframes dl-barra { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes dl-check { from { transform: scale(0); } 70% { transform: scale(1.25); } }
+@keyframes dl-paso { 0%, 100% { box-shadow: 0 0 0 0 rgb(44 54 90 / 0); } 50% { box-shadow: 0 0 0 4px rgb(44 54 90 / .12); } }
+.dl-entra { animation: dl-entra .7s var(--ease-enter) backwards; }
+.dl-barra { animation: dl-barra linear forwards; }
+.dl-check { animation: dl-check .5s var(--ease-enter) backwards; }
+.dl-paso { animation: dl-paso 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .dl-entra, .dl-check, .dl-paso { animation: none; }
+  .dl-barra { animation: none; transform: scaleX(1); }
+}

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { Movimiento } from "@/components/Movimiento";
+import { DemoLlamada } from "@/components/landing/DemoLlamada";
 
 export const metadata: Metadata = {
   title: "CC · Tu asistente de ventas en vivo",
@@ -34,6 +35,47 @@ const PASOS = [
   ["03", "Cierra la llamada", "Tus clientes y tus tareas ya quedaron al día."],
 ];
 
+
+const FUNCIONES: { titulo: string; texto: string; icono: React.ReactNode; puntos: string[]; pronto?: boolean }[] = [
+  {
+    titulo: "El flujo de la llamada",
+    texto: "De principio a fin, CC te lleva paso a paso: antes, durante y al colgar.",
+    icono: <path d="M4 6h10M4 12h16M4 18h7M17 4l3 2-3 2M14 16l3 2-3 2" />,
+    puntos: ["Elige al cliente y marca", "Escucha y ayuda en vivo", "Todo queda guardado"],
+  },
+  {
+    titulo: "Respuestas y guion",
+    texto: "Cuando el cliente pregunta u objeta, CC te muestra qué decir y en qué paso del guion vas.",
+    icono: <path d="M4 5h16v10H9l-5 4zM8 9h8M8 12h5" />,
+    puntos: ["Respuesta lista en segundos", "Guion por etapa del embudo", "Tú decides qué decir"],
+  },
+  {
+    titulo: "Clientes y sus fichas",
+    texto: "Cada cliente tiene su ficha: qué busca, presupuesto, forma de pago y notas de cada llamada.",
+    icono: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
+    puntos: ["Se llena sola en la llamada", "Etapa del embudo al día", "Notas con fecha"],
+  },
+  {
+    titulo: "Propiedades y sus fichas",
+    texto: "Los datos de cada propiedad a la mano mientras hablas: precio, metros, amenidades y condiciones.",
+    icono: <path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
+    puntos: ["Ficha de cada propiedad", "CC la usa para responder", "Lo que falta confirmar"],
+    pronto: true,
+  },
+  {
+    titulo: "Tareas",
+    texto: "CC anota lo que prometiste en la llamada y te lo recuerda, por cliente.",
+    icono: <path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9" />,
+    puntos: ["Se crean solas al colgar", "Con fecha y cliente", "Márcalas al terminar"],
+  },
+  {
+    titulo: "Historial y transcripción",
+    texto: "Cada llamada queda con su resumen, la transcripción completa y una nota para mejorar.",
+    icono: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="m10 9 5 3-5 3z" /></>,
+    puntos: ["Transcripción palabra por palabra", "Resumen para copiar", "Sin guardar el audio"],
+  },
+];
+
 const CINTA = ["Escucha", "Ayuda", "Organiza", "En vivo", "Common + Compliment", "Hecho para brokers"];
 
 function Flecha() {
@@ -57,7 +99,8 @@ export default function Landing() {
           </Link>
           <div className="hidden items-center gap-6 text-sm text-zinc-600 sm:flex">
             <a href="#que-hace" className="transition-colors duration-150 hover:text-ocean">Qué hace</a>
-            <a href="#como-funciona" className="transition-colors duration-150 hover:text-ocean">Cómo funciona</a>
+            <a href="#demo" className="transition-colors duration-150 hover:text-ocean">Demo</a>
+            <a href="#funciones" className="transition-colors duration-150 hover:text-ocean">Funciones</a>
             <a href="#precio" className="transition-colors duration-150 hover:text-ocean">Precio</a>
           </div>
           <div className="flex items-center gap-1">
@@ -168,6 +211,48 @@ export default function Landing() {
                 </div>
                 <h3 className="mt-6 font-serif text-3xl">{m.titulo}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-zinc-600">{m.texto}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+
+        {/* Demo de una llamada */}
+        <section id="demo" className="mx-auto max-w-6xl scroll-mt-24 px-3 pb-24">
+          <p data-lx className="font-mono text-xs uppercase tracking-[0.2em] text-zinc-500">Una llamada con CC</p>
+          <h2 data-lx className="mt-4 max-w-3xl font-serif text-5xl leading-tight sm:text-6xl">
+            Así se ve, <span className="italic">paso a paso.</span>
+          </h2>
+          <div data-lx className="mt-12">
+            <DemoLlamada />
+          </div>
+        </section>
+
+        {/* Funciones */}
+        <section id="funciones" className="mx-auto max-w-6xl scroll-mt-24 px-3 pb-24">
+          <p data-lx className="font-mono text-xs uppercase tracking-[0.2em] text-zinc-500">Funciones</p>
+          <h2 data-lx className="mt-4 max-w-3xl font-serif text-5xl leading-tight sm:text-6xl">
+            Todo lo que necesitas <span className="italic">en una llamada.</span>
+          </h2>
+          <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {FUNCIONES.map((f, i) => (
+              <article key={f.titulo} data-lx style={{ "--i": i % 3 } as React.CSSProperties} className="lx-tarjeta group flex flex-col rounded-3xl bg-white p-6">
+                <div className="flex items-center justify-between">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-cream text-ocean transition-transform duration-500 ease-[var(--ease-enter)] group-hover:-rotate-6 group-hover:scale-110">
+                    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{f.icono}</svg>
+                  </span>
+                  {f.pronto && <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs text-zinc-500">Pronto</span>}
+                </div>
+                <h3 className="mt-6 font-serif text-3xl">{f.titulo}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-zinc-600">{f.texto}</p>
+                <ul className="mt-5 space-y-2 border-t border-zinc-200 pt-4 text-sm">
+                  {f.puntos.map((p) => (
+                    <li key={p} className="flex items-center gap-2">
+                      <span className="h-1.5 w-1.5 rounded-full bg-ocean" />
+                      {p}
+                    </li>
+                  ))}
+                </ul>
               </article>
             ))}
           </div>
