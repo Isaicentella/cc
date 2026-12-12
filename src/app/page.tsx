@@ -72,9 +72,20 @@ const FUNCIONES: { titulo: string; texto: string; icono: React.ReactNode; puntos
     titulo: "Historial y transcripción",
     texto: "Cada llamada queda con su resumen, la transcripción completa y una nota para mejorar.",
     icono: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="m10 9 5 3-5 3z" /></>,
-    puntos: ["Transcripción palabra por palabra", "Resumen para copiar", "Sin guardar el audio"],
+    puntos: ["Transcripción palabra por palabra", "Descárgala en Markdown (.md)", "Sin guardar el audio"],
   },
 ];
+
+const BENEFICIOS: [string, string][] = [
+  ["Te recuerda al cliente", "Su contexto y en qué está interesado, antes de que conteste."],
+  ["Te trae la propiedad", "Los datos de la propiedad a la mano, sin buscar en otra pantalla."],
+  ["Responde en medio segundo", "Escucha al cliente y te da la respuesta según su contexto, la propiedad y la meta de la llamada."],
+  ["Te muestra que está funcionando", "Ves en vivo que escucha: el micrófono, la transcripción y cada respuesta."],
+  ["Guarda la transcripción", "Toda la llamada por escrito, y la descargas en Markdown (.md) para llevarla a tu día."],
+  ["Guarda tus tareas", "Lo que prometiste queda anotado como tarea y recordatorio para después."],
+];
+
+const ETAPAS = ["Onboarding", "Visita", "Post visita", "Oferta", "Contrato", "Firma", "Entrega"];
 
 const CINTA = ["Escucha", "Ayuda", "Organiza", "En vivo", "Common + Compliment", "Hecho para brokers"];
 
@@ -168,12 +179,16 @@ export default function Landing() {
                 </div>
                 <div className="mt-3 space-y-2 text-sm">
                   <div className="lx-esc1 rounded-2xl bg-zinc-200/60 p-3">
-                    <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">Escucha · cliente</p>
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">Escucha · el cliente pregunta</p>
                     <p className="mt-1">«¿Y el mantenimiento qué incluye?»</p>
                   </div>
                   <div className="lx-esc2 rounded-2xl bg-ocean p-3 text-cream">
-                    <p className="font-mono text-[10px] uppercase tracking-wider text-beige">Ayuda · qué responder</p>
-                    <p className="mt-1 font-medium">Dile qué incluye y pregúntale qué es lo más importante para su familia.</p>
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-beige">Ayuda · la respuesta</p>
+                    <p className="mt-1 font-serif text-lg leading-snug">Qué incluye el mantenimiento</p>
+                    <p className="mt-1 text-[13px] text-cream/85">«El mantenimiento es de US$180 al mes e incluye seguridad las 24 horas, piscina y gimnasio. ¿Qué es lo más importante para su familia?»</p>
+                    <div className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
+                      {["US$180 al mes", "Seguridad 24/7", "Piscina y gimnasio"].map((p) => <span key={p} className="rounded-full bg-cream/15 px-2 py-0.5">{p}</span>)}
+                    </div>
                   </div>
                   <div className="lx-esc3 flex items-center gap-2 rounded-2xl border border-zinc-300 p-3">
                     <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ocean text-[10px] text-cream">✓</span>
@@ -219,12 +234,67 @@ export default function Landing() {
 
         {/* Demo de una llamada */}
         <section id="demo" className="mx-auto max-w-6xl scroll-mt-24 px-3 pb-24">
-          <p data-lx className="font-mono text-xs uppercase tracking-[0.2em] text-zinc-500">Una llamada con CC</p>
+          <p data-lx className="font-mono text-xs uppercase tracking-[0.2em] text-zinc-500">Demo</p>
           <h2 data-lx className="mt-4 max-w-3xl font-serif text-5xl leading-tight sm:text-6xl">
-            Así se ve, <span className="italic">paso a paso.</span>
+            Así se ve una llamada <span className="italic">con CC.</span>
           </h2>
           <div data-lx className="mt-12">
             <DemoLlamada />
+          </div>
+        </section>
+
+
+        {/* Sin memorizar nada */}
+        <section id="beneficios" className="mx-auto max-w-6xl scroll-mt-24 px-3 pb-24">
+          <p data-lx className="font-mono text-xs uppercase tracking-[0.2em] text-zinc-500">En cada llamada</p>
+          <h2 data-lx className="mt-4 max-w-3xl font-serif text-5xl leading-tight sm:text-6xl">
+            No tienes que llegar <span className="italic">con nada memorizado.</span>
+          </h2>
+          <p data-lx className="mt-6 max-w-2xl text-lg leading-relaxed text-zinc-600">
+            Ni la información de la propiedad, ni lo que dijo el cliente. CC lo trae, lo escucha y lo guarda por ti.
+          </p>
+          <div className="mt-12 grid gap-px overflow-hidden rounded-3xl bg-zinc-200 sm:grid-cols-2 lg:grid-cols-3">
+            {BENEFICIOS.map(([t, d], i) => (
+              <div key={t} data-lx style={{ "--i": i % 3 } as React.CSSProperties} className="group bg-white p-6 transition-colors duration-300 hover:bg-cream/60">
+                <span className="font-mono text-xs text-zinc-400">0{i + 1}</span>
+                <p className="mt-6 text-xl font-medium transition-transform duration-300 group-hover:translate-x-1">{t}</p>
+                <p className="mt-2 text-sm leading-relaxed text-zinc-600">{d}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Una meta en cada llamada */}
+        <section id="meta" className="mx-3 mb-24 scroll-mt-24 overflow-hidden rounded-[2rem] bg-ocean px-6 py-20 text-cream sm:px-12">
+          <div className="mx-auto max-w-6xl">
+            <p data-lx className="font-mono text-xs uppercase tracking-[0.2em] text-beige">Una meta en cada llamada</p>
+            <h2 data-lx className="mt-4 max-w-3xl font-serif text-5xl leading-tight sm:text-6xl">
+              Cada llamada lleva al cliente <span className="italic text-beige">al siguiente paso.</span>
+            </h2>
+            <div className="mt-8 grid gap-6 text-cream/75 md:grid-cols-2">
+              <p data-lx className="leading-relaxed">
+                CC tiene un guion para cada etapa del embudo. Sabe en qué etapa está tu cliente y cuál es la meta de esta
+                llamada: si toca planificar la visita, la meta es lograr la visita.
+              </p>
+              <p data-lx className="leading-relaxed">
+                Mientras el cliente habla, el guion se adapta a lo que dice sin perder la meta. Y cuando aparece una
+                objeción, CC te da cómo manejarla para llegar al resultado.
+              </p>
+            </div>
+
+            {/* Embudo animado: la meta avanza de etapa en etapa */}
+            <div data-lx className="mt-14">
+              <ol className="em-embudo grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+                {ETAPAS.map((e, i) => (
+                  <li key={e} style={{ "--i": i } as React.CSSProperties} className="em-etapa relative rounded-2xl border border-cream/15 px-4 py-4">
+                    <span className="font-mono text-[11px] text-beige">0{i + 1}</span>
+                    <p className="mt-3 font-medium">{e}</p>
+                    <span className="em-meta mt-2 inline-block rounded-full bg-cream px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-ocean">Meta</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-6 text-sm text-cream/50">Ejemplo: si el cliente está en Onboarding, la meta de la llamada es agendar la visita.</p>
+            </div>
           </div>
         </section>
 

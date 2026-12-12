@@ -207,3 +207,13 @@ body {
   .dl-entra, .dl-check, .dl-paso { animation: none; }
   .dl-barra { animation: none; transform: scaleX(1); }
 }
+
+/* Embudo de la landing: la etiqueta «Meta» recorre las etapas (14 s, 2 s por etapa). */
+@keyframes em-activa { 0%, 13% { background: rgb(238 232 223 / .12); border-color: rgb(238 232 223 / .6); transform: translateY(-4px); } 15%, 100% { background: transparent; border-color: rgb(238 232 223 / .15); transform: none; } }
+@keyframes em-meta { 0%, 13% { opacity: 1; transform: none; } 15%, 100% { opacity: 0; transform: translateY(4px); } }
+.em-etapa { animation: em-activa 14s var(--ease-move) infinite; animation-delay: calc(var(--i) * 2s); }
+.em-meta { opacity: 0; animation: em-meta 14s var(--ease-move) infinite; animation-delay: calc(var(--i) * 2s); }
+@media (prefers-reduced-motion: reduce) {
+  .em-etapa, .em-meta { animation: none; }
+  .em-etapa:first-child .em-meta { opacity: 1; }
+}

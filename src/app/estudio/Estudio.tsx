@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { descargarMarkdown } from "@/lib/markdown";
 import Link from "next/link";
 import { BarraNavegacion } from "@/components/BarraNavegacion";
 import { etapaPorId } from "@/lib/embudo";
@@ -132,9 +133,12 @@ export default function Estudio() {
                     <h1 className="text-2xl font-semibold tracking-tight">{ll.cliente} · {etapaPorId(ll.etapa).nombre}</h1>
                     <p className="text-sm text-zinc-500">{fechaCorta(ll.fecha)} · {reloj(ll.duracion)} · {ll.propiedad}</p>
                   </div>
-                  <div className="ml-auto flex gap-2">
+                  <div className="ml-auto flex flex-wrap gap-2">
                     <button onClick={() => void copiar()} className="rounded-full border border-zinc-200 px-4 py-2 text-sm font-medium hover:bg-zinc-50">
                       {copiado ? "Copiado ✓" : "Copiar resumen"}
+                    </button>
+                    <button onClick={() => descargarMarkdown(ll)} className="rounded-full border border-zinc-200 px-4 py-2 text-sm font-medium hover:bg-zinc-50">
+                      Descargar .md
                     </button>
                     <button onClick={() => void borrar()} className="rounded-full border border-zinc-200 px-4 py-2 text-sm text-zinc-500 hover:bg-zinc-50">
                       Borrar

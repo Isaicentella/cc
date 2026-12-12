@@ -76,6 +76,19 @@ export function campoParcial(json: string, nombre: string): string | null {
   return m[1];
 }
 
+/** Lee una lista de textos que aún se está escribiendo: devuelve solo los elementos completos. */
+export function listaParcial(json: string, nombre: string): string[] {
+  const m = json.match(new RegExp(`"${nombre}"\\s*:\\s*\\[([^\\]]*)`));
+  if (!m) return [];
+  const out: string[] = [];
+  for (const e of m[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)) {
+    try {
+      out.push(JSON.parse(`"${e[1]}"`));
+    } catch {}
+  }
+  return out;
+}
+
 export function numeroParcial(json: string, nombre: string): number | null {
   const m = json.match(new RegExp(`"${nombre}"\\s*:\\s*(\\d+)`));
   return m ? Number(m[1]) : null;

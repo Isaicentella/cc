@@ -6,12 +6,14 @@ import { CLIENTE, PROPIEDAD, contextoTexto, type Cliente } from "@/lib/demo";
 import { actualizarContacto, crearTareas, type Contacto } from "@/lib/datos";
 import { EMBUDO, etapaPorId } from "@/lib/embudo";
 import { guardarLlamada, ponerResumen } from "@/lib/llamadas";
+import { descargarMarkdown } from "@/lib/markdown";
 import Link from "next/link";
 import { BarraNavegacion } from "@/components/BarraNavegacion";
 import { Logo } from "@/components/Logo";
 import {
   actualizarVolumen,
   campoParcial,
+  listaParcial,
   esRelleno,
   guionTerminado,
   cobertura,
@@ -33,6 +35,7 @@ type Tarjeta = {
   id: number;
   titulo: string;
   guion: string;
+  puntos: string[];
   paso: number | null;
   siguiente: string;
   completa: boolean;
@@ -350,6 +353,7 @@ export default function Llamada({ broker, estiloBroker, contacto, prueba = false
       id: p.id,
       titulo,
       guion: campoParcial(p.json, "guion") ?? "",
+      puntos: listaParcial(p.json, "puntos"),
       paso: numeroParcial(p.json, "paso"),
       siguiente: campoParcial(p.json, "siguiente") ?? "",
       completa: p.terminado,
@@ -451,6 +455,7 @@ export default function Llamada({ broker, estiloBroker, contacto, prueba = false
         id: s.idTarjeta++,
         titulo: saludo.titulo,
         guion: rellenar(saludo.guion, broker),
+        puntos: [],
         paso: 1,
         siguiente: etapaPorId(s.etapaId).pasos[1]?.titulo ?? "",
         completa: true,
@@ -615,6 +620,16 @@ export default function Llamada({ broker, estiloBroker, contacto, prueba = false
                     {tarjeta.guion}
                     {!tarjeta.completa && <span className="animate-pulse">▍</span>}
                   </p>
+                  {tarjeta.puntos.length > 0 && (
+                    <ul className="mt-5 flex max-w-4xl flex-wrap gap-2">
+                      {tarjeta.puntos.map((pt, i) => (
+                        <li key={`${tarjeta.id}-${i}`} className={`anim-linea flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm ${fase === "tu_turno" ? "bg-white/10 text-white" : "bg-zinc-100 text-zinc-700"}`}>
+                          <span className={`h-1.5 w-1.5 rounded-full ${fase === "tu_turno" ? "bg-white" : "bg-black"}`} />
+                          {pt}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </>
               ) : (
                 <>
@@ -686,7 +701,29 @@ export default function Llamada({ broker, estiloBroker, contacto, prueba = false
             </section>
 
             <section className="flex min-h-[160px] flex-[5] flex-col rounded-3xl bg-white p-5 lg:min-h-0">
-              <Encabezado titulo="Resumen y tareas" />
+              <Encabezado
+                titulo="Resumen y tareas"
+                extra={
+                  fase === "terminada" && lineas.length > 0 ? (
+                    <button
+                      onClick={() =>
+                        descargarMarkdown({
+                          fecha: new Date(Date.now() - segundos * 1000).toISOString(),
+                          duracion: segundos,
+                          cliente: cliente.nombre,
+                          propiedad: PROPIEDAD.titulo,
+                          etapa: etapaId,
+                          lineas,
+                          resumen,
+                        })
+                      }
+                      className="anim-toque rounded-full border border-zinc-200 px-3 py-1 text-xs font-medium hover:bg-zinc-50"
+                    >
+                      Descargar .md
+                    </button>
+                  ) : undefined
+                }
+              />
               <div className="mt-3 min-h-0 flex-1 overflow-auto pr-1 text-sm">
                 {cargandoResumen && <p className="text-zinc-500">Preparando el resumen y las tareas…</p>}
                 {!resumen && !cargandoResumen && <p className="text-zinc-400">Aquí aparecen el resumen y las tareas de la llamada.</p>}

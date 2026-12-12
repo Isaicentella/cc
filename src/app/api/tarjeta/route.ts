@@ -2,8 +2,9 @@ import { puedeUsarLlamada } from "@/lib/prueba";
 import { GoogleGenAI, ThinkingLevel, Type } from "@google/genai";
 import { etapaPorId } from "@/lib/embudo";
 
-// Arma la tarjeta de lo que el broker debe decir ahora: un título corto y el
-// guion exacto. Responde en streaming para que el título salga cuanto antes.
+// Arma la tarjeta de lo que el broker debe decir ahora: el tema de la respuesta
+// como título, el guion exacto y unos datos en viñetas. Responde en streaming
+// para que el título salga cuanto antes.
 
 const MODEL = "gemini-3.5-flash-lite";
 
@@ -12,13 +13,14 @@ type Linea = { quien: "cliente" | "broker"; texto: string };
 const ESQUEMA = {
   type: Type.OBJECT,
   properties: {
-    titulo: { type: Type.STRING, description: "Qué va a hacer el broker, máximo 6 palabras." },
-    guion: { type: Type.STRING, description: "Lo que el broker dice tal cual: 1 a 3 frases cortas." },
+    titulo: { type: Type.STRING, description: "El tema de la respuesta, como un título: «Qué incluye el mantenimiento», «Forma de pago», «Agendar la visita». Máximo 6 palabras. No es una orden al broker." },
+    guion: { type: Type.STRING, description: "Las palabras exactas que el broker le dice al cliente, tal cual: 1 a 3 frases cortas, trato de usted." },
+    puntos: { type: Type.ARRAY, items: { type: Type.STRING }, description: "De 0 a 4 datos clave del contexto que apoyan la respuesta, muy cortos (2 a 5 palabras cada uno, sin punto final). Lista vacía si no hay datos que listar." },
     paso: { type: Type.INTEGER, description: "Número del paso del guion de la etapa que cubre esta respuesta (empieza en 1)." },
     siguiente: { type: Type.STRING, description: "Título corto de lo que probablemente viene después." },
   },
-  required: ["titulo", "guion", "paso", "siguiente"],
-  propertyOrdering: ["titulo", "guion", "paso", "siguiente"],
+  required: ["titulo", "guion", "puntos", "paso", "siguiente"],
+  propertyOrdering: ["titulo", "guion", "puntos", "paso", "siguiente"],
 };
 
 export async function POST(request: Request) {
@@ -43,7 +45,10 @@ export async function POST(request: Request) {
 El cliente acaba de hablar. Escribe lo que el broker debe decir AHORA.
 
 Reglas:
+- El título nombra el tema de lo que se responde («Qué incluye el mantenimiento»), no le da órdenes al broker.
 - El guion es para decirlo tal cual: 1 a 3 frases cortas, español natural de Panamá, trato de usted.
+- El guion responde con los datos principales (por ejemplo: "Incluye seguridad las 24 horas, piscina y gimnasio"), nunca con frases vagas como "cubre varios servicios".
+- En "puntos" pon los datos del contexto que respaldan el guion (por ejemplo: «Seguridad 24/7», «Piscina y gimnasio»), para que el broker los explique a su manera. Solo datos reales del contexto.
 - Responde primero lo que el cliente preguntó o dijo, y luego avanza un paso en el guion de la etapa con UNA pregunta.
 - No saludes otra vez si ya hubo saludo. No repitas el nombre del cliente en cada frase.
 - No repitas una pregunta que el broker ya hizo. Si el cliente no la contestó, hazla con otras palabras o pasa al siguiente paso.

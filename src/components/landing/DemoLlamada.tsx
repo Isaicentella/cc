@@ -9,12 +9,12 @@ import { useEffect, useRef, useState } from "react";
 const ESCENAS = [
   { id: "ficha", corto: "Elige al cliente", texto: "Abres su ficha y la de la propiedad antes de marcar." },
   { id: "escucha", corto: "Escucha la llamada", texto: "La llamada se escribe en vivo, separada entre tú y el cliente." },
-  { id: "responde", corto: "Te dice qué responder", texto: "Una respuesta lista y el paso del guion en el que vas." },
+  { id: "responde", corto: "Responde al instante", texto: "El tema, las palabras exactas y los datos clave." },
   { id: "tareas", corto: "Organiza tus tareas", texto: "Las tareas y los datos del cliente se anotan solos." },
   { id: "historial", corto: "Queda en tu historial", texto: "Resumen, transcripción y nota de la llamada, para repasar." },
 ] as const;
 
-const DURACION = 4200;
+const DURACION = 2000; // cada escena dura 2 segundos y pasa sola
 
 const Etiqueta = ({ children, oscuro = false }: { children: React.ReactNode; oscuro?: boolean }) => (
   <span className={`font-mono text-[10px] uppercase tracking-wider ${oscuro ? "text-beige" : "text-zinc-500"}`}>{children}</span>
@@ -32,7 +32,7 @@ function Fila({ a, b }: { a: string; b: string }) {
 /** Cada hijo entra con un pequeño escalón. */
 function Escalon({ i, children, className = "" }: { i: number; children: React.ReactNode; className?: string }) {
   return (
-    <div className={`dl-entra ${className}`} style={{ animationDelay: `${i * 420}ms` }}>
+    <div className={`dl-entra ${className}`} style={{ animationDelay: `${i * 220}ms` }}>
       {children}
     </div>
   );
@@ -102,9 +102,14 @@ function Pantalla({ escena }: { escena: number }) {
       return (
         <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr]">
           <Escalon i={0} className="rounded-2xl bg-ocean p-5 text-cream">
-            <Etiqueta oscuro>Te toca · qué responder</Etiqueta>
-            <p className="mt-3 font-serif text-2xl leading-snug">Dile qué incluye el mantenimiento.</p>
-            <p className="mt-2 text-sm text-cream/80">«Incluye seguridad, áreas sociales y limpieza. ¿Qué es lo más importante para su familia?»</p>
+            <Etiqueta oscuro>Respuesta</Etiqueta>
+            <p className="mt-3 font-serif text-2xl leading-snug">Qué incluye el mantenimiento</p>
+            <p className="mt-2 text-sm text-cream/85">«Incluye seguridad las 24 horas, piscina, gimnasio y limpieza de las áreas comunes. ¿Qué es lo más importante para su familia?»</p>
+            <ul className="mt-3 flex flex-wrap gap-1.5 text-xs">
+              {["Seguridad 24/7", "Piscina y gimnasio", "Limpieza de áreas comunes"].map((p) => (
+                <li key={p} className="flex items-center gap-1.5 rounded-full bg-cream/15 px-2.5 py-1"><span className="h-1 w-1 rounded-full bg-cream" />{p}</li>
+              ))}
+            </ul>
           </Escalon>
           <Escalon i={1} className="rounded-2xl bg-white p-4">
             <Etiqueta>Guion de la llamada</Etiqueta>
@@ -127,7 +132,7 @@ function Pantalla({ escena }: { escena: number }) {
             <div className="mt-3 space-y-2 text-sm">
               {["Enviar la ficha de la propiedad", "Agendar la visita", "Llamar de nuevo en 3 días"].map((t, i) => (
                 <Escalon key={t} i={i} className="flex items-center gap-2.5 rounded-xl border border-zinc-200 px-3 py-2.5">
-                  <span className="dl-check flex h-5 w-5 items-center justify-center rounded-full bg-ocean text-[10px] text-cream" style={{ animationDelay: `${i * 420 + 300}ms` }}>✓</span>
+                  <span className="dl-check flex h-5 w-5 items-center justify-center rounded-full bg-ocean text-[10px] text-cream" style={{ animationDelay: `${i * 220 + 200}ms` }}>✓</span>
                   {t}
                 </Escalon>
               ))}
