@@ -110,11 +110,12 @@ export default function Landing() {
 
             {/* Audífono y película del producto, uno debajo del otro */}
             <div className="lx-entra mx-auto w-full max-w-sm" style={{ "--i": 3 } as React.CSSProperties}>
-              <div className="relative mx-auto aspect-square w-3/4 text-cream/40">
-                <span className="lx-aro" />
-                <span className="lx-aro" />
-                <span className="lx-aro" />
+              <div className="relative mx-auto aspect-square w-3/4">
+                <span className="lx-brillo" aria-hidden />
                 <Image src="/logo-cream.png" alt="" width={826} height={826} priority className="lx-flota pixelado relative w-full" />
+              </div>
+              <div className="lx-voz mx-auto -mt-2 flex h-10 items-center justify-center gap-1 text-cream/70" aria-hidden>
+                {Array.from({ length: 24 }, (_, i) => <i key={i} style={{ "--i": i } as React.CSSProperties} />)}
               </div>
 
               <div className="mt-4 rounded-3xl bg-cream p-4 text-ocean shadow-2xl">

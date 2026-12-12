@@ -26,7 +26,8 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getUser();
   const ruta = request.nextUrl.pathname;
   const permitido = !!data.user && correoPermitido(data.user.email);
-  const publica = ruta === "/" || PUBLICAS.some((p) => ruta.startsWith(p));
+  const vista = process.env.NODE_ENV === "development" && ruta.startsWith("/vista/");
+  const publica = ruta === "/" || vista || PUBLICAS.some((p) => ruta.startsWith(p));
   if (!permitido && !ruta.startsWith("/api") && !publica) {
     const url = request.nextUrl.clone();
     url.pathname = "/entrar";

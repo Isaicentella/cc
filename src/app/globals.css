@@ -8,9 +8,9 @@
   --cream: #eee8df;
   --beige: #c4bcb0;
   --ocean: #2c365a;
-  --c-white: #faf7f2;
+  --c-white: #ffffff;
   --c-black: #2c365a;
-  --c-50: #f4f0e9;
+  --c-50: #f7f4ef;
   --c-100: #eee8df;
   --c-200: #ddd6cb;
   --c-300: #c4bcb0;
@@ -21,7 +21,7 @@
   --c-800: #384061;
   --c-900: #2c365a;
   --c-950: #212945;
-  --background: var(--c-100);
+  --background: #f1ede6;
   --foreground: var(--c-900);
   color-scheme: light;
 }
@@ -45,8 +45,8 @@
 }
 /* Páginas de marca (landing, login): siempre claras. */
 .tema-claro {
-  --c-white: #faf7f2; --c-black: #2c365a;
-  --c-50: #f4f0e9; --c-100: #eee8df; --c-200: #ddd6cb; --c-300: #c4bcb0;
+  --c-white: #ffffff; --c-black: #2c365a;
+  --c-50: #f7f4ef; --c-100: #eee8df; --c-200: #ddd6cb; --c-300: #c4bcb0;
   --c-400: #9c968d; --c-500: #6e6e78; --c-600: #555c75; --c-700: #444b69;
   --c-800: #384061; --c-900: #2c365a; --c-950: #212945;
   color-scheme: light;
@@ -54,6 +54,7 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-fondo: var(--background);
   --color-foreground: var(--foreground);
   --color-cream: #eee8df;
   --color-beige: #c4bcb0;
@@ -151,9 +152,9 @@ body {
 @keyframes lx-cinta { to { transform: translateX(-50%); } }
 @keyframes lx-barra { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
 /* Película del producto: 3 escenas en bucle de 10 s. */
-@keyframes lx-esc1 { 0%, 4% { opacity: 0; transform: translateY(10px); } 9%, 92% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; } }
-@keyframes lx-esc2 { 0%, 30% { opacity: 0; transform: translateY(10px); } 35%, 92% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; } }
-@keyframes lx-esc3 { 0%, 58% { opacity: 0; transform: translateY(10px); } 63%, 92% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; } }
+@keyframes lx-esc1 { 0%, 4% { opacity: 0; transform: translateX(-24px); } 9%, 92% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; } }
+@keyframes lx-esc2 { 0%, 30% { opacity: 0; transform: translateX(24px) scale(.96); } 35%, 92% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; } }
+@keyframes lx-esc3 { 0%, 58% { opacity: 0; transform: translateY(16px) scale(.96); } 63%, 92% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; } }
 @keyframes lx-up { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 .lx-linea { display: block; overflow: hidden; padding-bottom: .08em; }
@@ -182,16 +183,18 @@ body {
 .lx-boton svg { transition: transform .3s var(--ease-enter); }
 .lx-boton:hover svg { transform: translateX(4px); }
 
-/* Aparición ligada al scroll, con respaldo. Sin JavaScript todo se ve completo. */
-@supports (animation-timeline: view()) {
-  [data-lx] { animation: lx-up linear both; animation-timeline: view(); animation-range: entry calc(var(--i, 0) * 6%) cover calc(24% + var(--i, 0) * 4%); }
-}
-@supports not (animation-timeline: view()) {
-  .lx-motion [data-lx] { opacity: 0; transform: translateY(30px); transition: transform .9s cubic-bezier(.2,.7,.2,1), opacity .9s ease; transition-delay: calc(var(--i, 0) * 80ms); }
-  .lx-motion [data-lx].lx-visto { opacity: 1; transform: none; }
-}
+/* Aparición al bajar: cada bloque sube, crece y se enfoca una sola vez. */
+.lx-motion [data-lx] { opacity: 0; transform: translateY(56px) scale(.96); filter: blur(8px); transition: transform 1s var(--ease-enter), opacity .8s ease, filter .8s ease; transition-delay: calc(var(--i, 0) * 120ms); }
+.lx-motion [data-lx].lx-visto { opacity: 1; transform: none; filter: none; }
+/* Brillo que respira detrás del audífono y onda de voz que habla. */
+@keyframes lx-respira { 0%, 100% { transform: scale(.85); opacity: .35; } 50% { transform: scale(1.05); opacity: .7; } }
+@keyframes lx-hablar { 0%, 100% { transform: scaleY(.15); } 50% { transform: scaleY(1); } }
+.lx-brillo { position: absolute; inset: 8%; border-radius: 9999px; background: radial-gradient(circle, rgb(238 232 223 / .28), transparent 65%); animation: lx-respira 4s ease-in-out infinite; }
+.lx-voz > i { display: block; width: 4px; height: 100%; border-radius: 4px; background: currentColor; transform-origin: center; animation: lx-hablar 1.1s ease-in-out infinite; animation-delay: calc(var(--i) * -97ms); }
+.lx-voz > i:nth-child(3n) { animation-duration: .8s; }
+.lx-voz > i:nth-child(4n+1) { animation-duration: 1.4s; }
 @media (prefers-reduced-motion: reduce) {
-  .lx-linea > span, .lx-entra, .lx-flota, .lx-aro, .lx-late::after, .lx-palabras > span, .lx-cinta, .lx-onda > i { animation: none; }
+  .lx-linea > span, .lx-entra, .lx-flota, .lx-aro, .lx-late::after, .lx-palabras > span, .lx-cinta, .lx-onda > i, .lx-brillo, .lx-voz > i { animation: none; }
   .lx-esc1, .lx-esc2, .lx-esc3 { animation: none; opacity: 1; }
-  [data-lx] { animation: none !important; opacity: 1 !important; transform: none !important; }
+  [data-lx] { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; }
 }

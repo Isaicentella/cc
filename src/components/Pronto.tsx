@@ -3,7 +3,7 @@ import { BarraNavegacion, type Seccion } from "@/components/BarraNavegacion";
 // Pantalla de una sección que todavía no está lista: dice qué va a tener.
 export function Pronto({ activa, titulo, texto, items }: { activa: Seccion; titulo: string; texto: string; items: string[] }) {
   return (
-    <main className="min-h-dvh bg-zinc-200/70 p-3 text-zinc-900 lg:h-dvh lg:overflow-hidden">
+    <main className="min-h-dvh bg-fondo p-3 text-zinc-900 lg:h-dvh lg:overflow-hidden">
       <div className="flex h-full flex-col gap-3 lg:flex-row">
         <BarraNavegacion activa={activa} />
         <section className="anim-tarjeta flex min-h-[70dvh] flex-1 flex-col items-center justify-center rounded-3xl bg-white p-8 text-center">

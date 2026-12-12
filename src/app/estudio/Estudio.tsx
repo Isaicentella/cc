@@ -70,13 +70,13 @@ export default function Estudio() {
   }
 
   return (
-    <main className="min-h-dvh bg-zinc-200/70 p-3 text-zinc-900 lg:h-dvh lg:overflow-hidden">
+    <main className="min-h-dvh bg-fondo p-3 text-zinc-900 lg:h-dvh lg:overflow-hidden">
       <div className="flex h-full flex-col gap-3 lg:flex-row">
         <BarraNavegacion activa="estudio" />
 
         <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[300px_minmax(0,1fr)_320px]">
           {/* Lista de llamadas */}
-          <section className="flex min-h-[300px] flex-col rounded-3xl bg-white p-4 lg:min-h-0">
+          <section className="flex min-h-[180px] flex-col rounded-3xl bg-white p-4 lg:min-h-0">
             <div className="flex items-center justify-between px-1">
               <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium">Estudio</span>
               <span className="text-xs text-zinc-400">{llamadas.length} llamadas</span>
@@ -122,7 +122,7 @@ export default function Estudio() {
           </section>
 
           {/* Detalle: capítulos + transcripción */}
-          <section className="flex min-h-[400px] flex-col rounded-3xl bg-white p-6 lg:min-h-0">
+          <section className="flex min-h-[240px] flex-col rounded-3xl bg-white p-5 sm:p-6 lg:min-h-0">
             {!ll ? (
               <p className="m-auto text-zinc-400">{cargado ? "Elige una llamada para revisarla." : ""}</p>
             ) : (
@@ -225,7 +225,7 @@ export default function Estudio() {
 
             <section className="min-h-0 flex-1 overflow-auto rounded-3xl bg-white p-5">
               <div className="flex items-center justify-between">
-                <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium">Tareas y coach</span>
+                <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium">Resumen y tareas</span>
                 {ll?.resumen && <span className="text-2xl font-semibold">{ll.resumen.coach.nota}<span className="text-sm text-zinc-400">/10</span></span>}
               </div>
               {ll?.resumen && (

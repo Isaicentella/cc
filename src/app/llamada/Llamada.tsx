@@ -570,7 +570,7 @@ export default function Llamada({ broker, estiloBroker, contacto, prueba = false
   const pasoAhora = tarjeta?.paso ?? null;
 
   return (
-    <main className="min-h-dvh bg-zinc-200/70 p-3 text-zinc-900 lg:h-dvh lg:overflow-hidden">
+    <main className="min-h-dvh bg-fondo p-3 text-zinc-900 lg:h-dvh lg:overflow-hidden">
       <div className="flex h-full flex-col gap-3 lg:flex-row">
         {prueba ? (
           <nav className="flex shrink-0 items-center gap-3 rounded-3xl bg-white px-4 py-2 lg:w-16 lg:flex-col lg:px-0 lg:py-4">
@@ -586,7 +586,7 @@ export default function Llamada({ broker, estiloBroker, contacto, prueba = false
         <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1fr)_340px] lg:grid-rows-[minmax(0,1.1fr)_minmax(0,1fr)]">
           {/* Panel grande: título + guion */}
           <section
-            className={`relative flex min-h-[280px] flex-col rounded-3xl p-6 anim-turno lg:col-span-3 ${
+            className={`relative order-1 flex min-h-[240px] flex-col rounded-3xl p-5 anim-turno sm:p-6 lg:order-none lg:col-span-3 ${
               fase === "tu_turno" ? "bg-black text-white" : "bg-white"
             }`}
           >
@@ -657,8 +657,8 @@ export default function Llamada({ broker, estiloBroker, contacto, prueba = false
           </section>
 
           {/* Derecha, alto completo: transcripción arriba, tareas abajo */}
-          <aside className="flex min-h-0 flex-col gap-3 lg:row-span-2">
-            <section className="flex min-h-[260px] flex-[4] flex-col rounded-3xl bg-white p-5 lg:min-h-0">
+          <aside className="order-4 flex min-h-0 flex-col gap-3 lg:order-none lg:row-span-2">
+            <section className="flex min-h-[180px] flex-[4] flex-col rounded-3xl bg-white p-5 lg:min-h-0">
               <Encabezado titulo="Transcripción" extra={<span className="text-xs text-zinc-400">{lineas.length} líneas</span>} />
               <div className="mt-3 min-h-0 flex-1 space-y-3 overflow-auto pr-1 text-sm" ref={(el) => { if (el) el.scrollTop = el.scrollHeight; }}>
                 {lineas.length === 0 && !provisional && <p className="text-zinc-400">Aquí aparece lo que se dice, separado entre tú y el cliente.</p>}
@@ -685,8 +685,8 @@ export default function Llamada({ broker, estiloBroker, contacto, prueba = false
               </div>
             </section>
 
-            <section className="flex min-h-[260px] flex-[5] flex-col rounded-3xl bg-white p-5 lg:min-h-0">
-              <Encabezado titulo="Tareas y coach" />
+            <section className="flex min-h-[160px] flex-[5] flex-col rounded-3xl bg-white p-5 lg:min-h-0">
+              <Encabezado titulo="Resumen y tareas" />
               <div className="mt-3 min-h-0 flex-1 overflow-auto pr-1 text-sm">
                 {cargandoResumen && <p className="text-zinc-500">Preparando el resumen y las tareas…</p>}
                 {!resumen && !cargandoResumen && <p className="text-zinc-400">Aquí aparecen el resumen y las tareas de la llamada.</p>}
@@ -704,7 +704,7 @@ export default function Llamada({ broker, estiloBroker, contacto, prueba = false
                     </ul>
                     <div className="rounded-2xl bg-zinc-50 p-3">
                       <div className="flex items-center justify-between">
-                        <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">Coach</p>
+                        <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">Nota de la llamada</p>
                         <p className="text-2xl font-semibold">{resumen.coach.nota}<span className="text-sm text-zinc-400">/10</span></p>
                       </div>
                       <ul className="mt-2 space-y-1.5">
@@ -722,7 +722,7 @@ export default function Llamada({ broker, estiloBroker, contacto, prueba = false
           </aside>
 
           {/* Abajo 1: contexto (cliente / propiedad) */}
-          <section className="flex min-h-[300px] flex-col rounded-3xl bg-white p-5 lg:min-h-0">
+          <section className="order-3 flex flex-col rounded-3xl bg-white p-5 lg:order-none lg:min-h-0">
             <div className="flex items-center gap-1 rounded-full bg-zinc-100 p-1 text-sm">
               {(["cliente", "propiedad"] as const).map((p) => (
                 <button
@@ -797,7 +797,7 @@ export default function Llamada({ broker, estiloBroker, contacto, prueba = false
           </section>
 
           {/* Abajo 2: tech */}
-          <section className="flex min-h-[300px] flex-col rounded-3xl bg-white p-5 lg:min-h-0">
+          <section className="order-2 flex flex-col rounded-3xl bg-white p-5 lg:order-none lg:min-h-0">
             <Encabezado titulo="Tech" />
             <div className="mt-4 space-y-4 text-sm">
               <div>
@@ -860,7 +860,7 @@ export default function Llamada({ broker, estiloBroker, contacto, prueba = false
           </section>
 
           {/* Abajo 3: guion de la llamada */}
-          <section className="flex min-h-[300px] flex-col rounded-3xl bg-white p-5 lg:min-h-0">
+          <section className="order-5 flex flex-col rounded-3xl bg-white p-5 lg:order-none lg:min-h-0">
             <Encabezado titulo="Guion de la llamada" extra={<span className="text-xs text-zinc-400">{etapa.nombre}</span>} />
             <ol className="mt-3 min-h-0 flex-1 space-y-1 overflow-auto pr-1">
               {etapa.pasos.map((p, i) => {

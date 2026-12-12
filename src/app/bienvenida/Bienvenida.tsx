@@ -72,7 +72,7 @@ export default function Bienvenida({ correo }: { correo: string }) {
   }
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-zinc-200/70 p-4 text-zinc-900">
+    <main className="flex min-h-dvh items-center justify-center bg-fondo p-4 text-zinc-900">
       <form onSubmit={seguir} className="w-full max-w-lg rounded-3xl bg-white p-8">
         <div className="flex items-center gap-3">
           <Logo tamano={44} conTexto />

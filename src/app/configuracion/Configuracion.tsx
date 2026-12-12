@@ -74,7 +74,7 @@ export default function Configuracion({ perfil, correo }: { perfil: Perfil; corr
   }
 
   return (
-    <main className="min-h-dvh bg-zinc-200/70 p-3 text-zinc-900">
+    <main className="min-h-dvh bg-fondo p-3 text-zinc-900">
       <div className="flex flex-col gap-3 lg:flex-row">
         <div className="lg:sticky lg:top-3 lg:flex lg:h-[calc(100dvh-1.5rem)]">
           <BarraNavegacion activa="configuracion" />

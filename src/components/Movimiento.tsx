@@ -2,11 +2,10 @@
 
 import { useEffect } from "react";
 
-// Respaldo de las animaciones de scroll de la landing para navegadores sin
-// animation-timeline. Sin este script la página se ve completa y quieta.
+// Aparición de los bloques de la landing al bajar (data-lx). Cada bloque entra
+// una vez, con escalones (--i). Sin este script la página se ve completa y quieta.
 export function Movimiento() {
   useEffect(() => {
-    if (CSS.supports("animation-timeline: view()")) return;
     document.documentElement.classList.add("lx-motion");
     const io = new IntersectionObserver(
       (entradas) => entradas.forEach((e) => e.isIntersecting && e.target.classList.add("lx-visto")),
