@@ -28,3 +28,10 @@ export async function usuarioPermitido() {
   const { data } = await supabase.auth.getUser();
   return data.user && correoPermitido(data.user.email) ? data.user : null;
 }
+
+/** Para las páginas: devuelve el perfil del broker, o null si no completó la bienvenida. */
+export async function perfilActual() {
+  const supabase = await supabaseServidor();
+  const { data } = await supabase.from("perfiles").select("*").maybeSingle();
+  return data && data.listo ? (data as import("@/lib/datos").Perfil) : null;
+}

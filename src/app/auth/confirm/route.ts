@@ -12,5 +12,5 @@ export async function GET(request: NextRequest) {
   else if (tokenHash) ({ error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "email" }));
   else error = new Error("Enlace incompleto");
   if (error) return NextResponse.redirect(`${origin}/entrar?error=enlace`);
-  return NextResponse.redirect(`${origin}/llamada`);
+  return NextResponse.redirect(`${origin}/inicio`);
 }

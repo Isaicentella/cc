@@ -27,7 +27,8 @@ export default function Estudio() {
     leerLlamadas()
       .then((todas) => {
         setLlamadas(todas);
-        setElegida(todas[0]?.id ?? null);
+        const pedida = new URLSearchParams(location.search).get("llamada");
+        setElegida(todas.find((x) => x.id === pedida)?.id ?? todas[0]?.id ?? null);
       })
       .catch((e: Error) => setFalla(e.message))
       .finally(() => setCargado(true));

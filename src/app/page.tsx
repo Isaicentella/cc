@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-// La portada lleva directo a la llamada (sin sesión, el proxy manda a /entrar).
+// La portada lleva al inicio (sin sesión, el proxy manda a /entrar).
 export default function Home() {
-  redirect("/llamada");
+  redirect("/inicio");
 }

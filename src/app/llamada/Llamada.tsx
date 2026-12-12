@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { GoogleGenAI, type LiveServerMessage, type Session } from "@google/genai";
-import { BROKER, CLIENTE, PROPIEDAD, contextoTexto, type Cliente } from "@/lib/demo";
+import { CLIENTE, PROPIEDAD, contextoTexto, type Cliente } from "@/lib/demo";
+import { actualizarContacto, crearTareas, type Contacto } from "@/lib/datos";
 import { EMBUDO, etapaPorId } from "@/lib/embudo";
 import { guardarLlamada, ponerResumen } from "@/lib/llamadas";
 import { BarraNavegacion } from "@/components/BarraNavegacion";
@@ -96,9 +97,29 @@ const ETIQUETA_FASE: Record<Fase, string> = {
   terminada: "Llamada terminada",
 };
 
-export default function Llamada() {
-  const [cliente, setCliente] = useState<Cliente>(CLIENTE);
-  const [etapaId, setEtapaId] = useState(CLIENTE.etapa);
+type Props = {
+  broker: string; // "Isai, de IV Real Estate": así lo presenta el saludo
+  estiloBroker: string; // texto para el contexto del coach
+  contacto: Contacto | null; // null = llamada de práctica con el cliente ficticio
+};
+
+function aCliente(c: Contacto): Cliente {
+  return {
+    nombre: c.nombre,
+    telefono: c.telefono || "Sin teléfono",
+    origen: c.origen || "Sin origen",
+    etapa: c.etapa,
+    busca: c.busca,
+    presupuesto: c.presupuesto,
+    pago: c.pago,
+    notas: c.notas,
+  };
+}
+
+export default function Llamada({ broker, estiloBroker, contacto }: Props) {
+  const inicial = contacto ? aCliente(contacto) : CLIENTE;
+  const [cliente, setCliente] = useState<Cliente>(inicial);
+  const [etapaId, setEtapaId] = useState(inicial.etapa);
   const [fase, setFaseState] = useState<Fase>("inactivo");
   const [error, setError] = useState("");
   const [nivel, setNivel] = useState(0);
@@ -113,7 +134,7 @@ export default function Llamada() {
   const [autoTurnos, setAutoTurnos] = useState(true);
 
   const etapa = etapaPorId(etapaId);
-  const contexto = contextoTexto(cliente, PROPIEDAD);
+  const contexto = `${contextoTexto(cliente, PROPIEDAD)}\n\nBROKER: ${broker}. ${estiloBroker}`;
 
   // Estado que leen los callbacks del audio y de Gemini.
   const r = useRef({
@@ -134,7 +155,7 @@ export default function Llamada() {
     audio: null as { ctx: AudioContext; stream: MediaStream } | null,
     inicio: 0,
     deteniendo: false,
-    etapaId: CLIENTE.etapa,
+    etapaId: inicial.etapa,
     contexto: "",
     auto: true,
   });
@@ -289,7 +310,7 @@ export default function Llamada() {
         body: JSON.stringify({
           contexto: s.contexto,
           etapa: s.etapaId,
-          broker: BROKER,
+          broker,
           historial: historial.map(({ quien, texto }) => ({ quien, texto })),
         }),
       });
@@ -424,7 +445,7 @@ export default function Llamada() {
       ponerTarjeta({
         id: s.idTarjeta++,
         titulo: saludo.titulo,
-        guion: rellenar(saludo.guion, BROKER),
+        guion: rellenar(saludo.guion, broker),
         paso: 1,
         siguiente: etapaPorId(s.etapaId).pasos[1]?.titulo ?? "",
         completa: true,
@@ -479,6 +500,7 @@ export default function Llamada() {
       lineas: r.current.lineas.map(({ quien, texto, t }) => ({ quien, texto, t })),
       tarjetas: tarjetas.map(({ titulo, guion, t, msVoz }) => ({ titulo, guion, t, msVoz })),
       resumen: null,
+      contacto_id: contacto?.id ?? null,
     }).catch((e: Error) => {
       setError(`No se pudo guardar la llamada: ${e.message}`);
       return null;
@@ -495,6 +517,20 @@ export default function Llamada() {
       setResumen(data);
       const id = await idGuardada;
       if (id) await ponerResumen(id, data).catch((e: Error) => setError(`No se guardó el resumen: ${e.message}`));
+      // La ficha del cliente y sus tareas se actualizan solas (no en la práctica).
+      if (contacto) {
+        const r2 = data as Resumen;
+        await Promise.all([
+          actualizarContacto(contacto.id, {
+            busca: r2.datosCliente.busca,
+            presupuesto: r2.datosCliente.presupuesto,
+            pago: r2.datosCliente.pago,
+            etapa: r2.siguienteEtapa,
+            notas: [{ fecha: new Date().toLocaleDateString("es-PA", { day: "numeric", month: "short" }), texto: r2.resumen }, ...cliente.notas].slice(0, 20),
+          }),
+          crearTareas(r2.tareas.map((t) => ({ tarea: t.tarea, cuando: t.cuando, contacto_id: contacto.id, llamada_id: id }))),
+        ]).catch((e: Error) => setError(`No se actualizó la ficha del cliente: ${e.message}`));
+      }
       setCliente((c) => ({
         ...c,
         busca: data.datosCliente.busca,
@@ -683,6 +719,7 @@ export default function Llamada() {
                     <div>
                       <p className="font-semibold">{cliente.nombre}</p>
                       <p className="text-xs text-zinc-500">{cliente.telefono} · {cliente.origen}</p>
+                      {!contacto && <p className="mt-1 inline-block rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-zinc-500">Práctica · cliente ficticio</p>}
                     </div>
                   </div>
                   <label className="block text-xs text-zinc-500">

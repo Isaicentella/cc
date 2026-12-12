@@ -24,9 +24,10 @@ export type LlamadaGuardada = {
   lineas: LineaGuardada[];
   tarjetas: TarjetaGuardada[];
   resumen: ResumenGuardado | null;
+  contacto_id?: string | null;
 };
 
-const CAMPOS = "id, fecha, duracion, cliente, propiedad, etapa, lineas, tarjetas, resumen";
+const CAMPOS = "id, fecha, duracion, cliente, propiedad, etapa, lineas, tarjetas, resumen, contacto_id";
 
 export async function leerLlamadas(): Promise<LlamadaGuardada[]> {
   const { data, error } = await supabaseNavegador()

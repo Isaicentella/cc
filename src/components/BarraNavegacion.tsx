@@ -3,6 +3,7 @@ import Link from "next/link";
 // Barra fina de la izquierda, compartida por todas las pantallas.
 
 const ICONOS: Record<string, React.ReactNode> = {
+  inicio: <><rect x="3" y="3" width="7" height="9" rx="2" /><rect x="14" y="3" width="7" height="5" rx="2" /><rect x="14" y="12" width="7" height="9" rx="2" /><rect x="3" y="16" width="7" height="5" rx="2" /></>,
   fono: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />,
   persona: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
   casa: <path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
@@ -10,7 +11,7 @@ const ICONOS: Record<string, React.ReactNode> = {
   estudio: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="m10 9 5 3-5 3z" /></>,
 };
 
-type Seccion = "llamada" | "estudio";
+type Seccion = "inicio" | "llamada" | "estudio";
 
 function Icono({ nombre }: { nombre: string }) {
   return (
@@ -36,8 +37,8 @@ export function BarraNavegacion({ activa }: { activa: Seccion }) {
   return (
     <nav className="hidden w-16 shrink-0 flex-col items-center gap-2 rounded-3xl bg-white py-4 lg:flex">
       <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-black text-sm font-bold text-white">CC</div>
-      <Item href="/llamada" icono="fono" titulo="App · llamada en vivo" activo={activa === "llamada"} />
-      <Item icono="persona" titulo="Clientes (pronto)" />
+      <Item href="/inicio" icono="inicio" titulo="Inicio" activo={activa === "inicio"} />
+      <Item href="/llamada" icono="fono" titulo="Llamada en vivo" activo={activa === "llamada"} />
       <Item icono="casa" titulo="Propiedades (pronto)" />
       <Item icono="embudo" titulo="Embudo (pronto)" />
       <div className="my-2 h-px w-8 bg-zinc-200" />
