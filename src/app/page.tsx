@@ -114,9 +114,6 @@ export default function Landing() {
                 <span className="lx-brillo" aria-hidden />
                 <Image src="/logo-cream.png" alt="" width={826} height={826} priority className="lx-flota pixelado relative w-full" />
               </div>
-              <div className="lx-voz mx-auto -mt-2 flex h-10 items-center justify-center gap-1 text-cream/70" aria-hidden>
-                {Array.from({ length: 24 }, (_, i) => <i key={i} style={{ "--i": i } as React.CSSProperties} />)}
-              </div>
 
               <div className="mt-4 rounded-3xl bg-cream p-4 text-ocean shadow-2xl">
                 <div className="flex items-center gap-2 font-mono text-[11px] text-zinc-500">
