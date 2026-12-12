@@ -22,6 +22,7 @@ export default async function Page({ params }: { params: Promise<{ pantalla: str
     case "configuracion": return <Configuracion perfil={PERFIL} correo="correo@ejemplo.com" />;
     case "estudio": return <Estudio />;
     case "llamada": return <Llamada broker="Nombre" estiloBroker="" contacto={null} />;
+    case "entrante": return <Llamada broker="Nombre" estiloBroker="" contacto={null} entrante />;
     case "bienvenida": return <Bienvenida correo="correo@ejemplo.com" />;
     case "solicitudes": return <Solicitudes iniciales={[
       { id: "1", creada: new Date().toISOString(), nombre: "Nombre", correo: "correo@ejemplo.com", telefono: "Número", agencia: "Agencia", llamadas: "10 a 30", mensaje: "Lo que la persona escribió.", estado: "pendiente" },

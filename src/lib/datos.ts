@@ -50,6 +50,10 @@ export async function leerContactos(): Promise<Contacto[]> {
   return ok(await db().from("contactos").select("*").order("actualizado", { ascending: false }).limit(500)) as Contacto[];
 }
 
+export async function leerContacto(id: string): Promise<Contacto> {
+  return ok(await db().from("contactos").select("*").eq("id", id).single()) as Contacto;
+}
+
 export async function crearContacto(c: Partial<Contacto> & { nombre: string }): Promise<Contacto> {
   return ok(await db().from("contactos").insert(c).select("*").single()) as Contacto;
 }

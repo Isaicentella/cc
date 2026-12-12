@@ -13,12 +13,12 @@ const ESTILOS: Record<string, string> = {
   formal: "Estilo del broker: formal y directo (siempre de usted).",
 };
 
-type Busqueda = Promise<{ contacto?: string }>;
+type Busqueda = Promise<{ contacto?: string; entrante?: string }>;
 
 async function Contenido({ searchParams }: { searchParams: Busqueda }) {
   const perfil = await perfilActual();
   if (!perfil) redirect("/bienvenida");
-  const { contacto: id } = await searchParams;
+  const { contacto: id, entrante } = await searchParams;
   let contacto: Contacto | null = null;
   if (id) {
     const { data } = await (await supabaseServidor()).from("contactos").select("*").eq("id", id).maybeSingle();
@@ -27,7 +27,8 @@ async function Contenido({ searchParams }: { searchParams: Busqueda }) {
   const estilo = [ESTILOS[perfil.estilo] ?? "", perfil.zona && `Zona del broker: ${perfil.zona}.`, perfil.enfoque && `Trabaja sobre todo: ${perfil.enfoque}.`]
     .filter(Boolean)
     .join(" ");
-  return <Llamada key={contacto?.id ?? "practica"} broker={nombreBroker(perfil)} estiloBroker={estilo} contacto={contacto} />;
+  const esEntrante = !contacto && entrante === "1";
+  return <Llamada key={contacto?.id ?? (esEntrante ? "entrante" : "practica")} broker={nombreBroker(perfil)} estiloBroker={estilo} contacto={contacto} entrante={esEntrante} />;
 }
 
 export default function Page({ searchParams }: { searchParams: Busqueda }) {

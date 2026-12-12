@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { GoogleGenAI, type LiveServerMessage, type Session } from "@google/genai";
 import { CLIENTE, PROPIEDAD, contextoTexto, type Cliente } from "@/lib/demo";
-import { actualizarContacto, crearTareas, type Contacto } from "@/lib/datos";
+import { actualizarContacto, crearContacto, crearTareas, leerContacto, type Contacto } from "@/lib/datos";
 import { EMBUDO, etapaPorId } from "@/lib/embudo";
 import { guardarLlamada, ponerResumen } from "@/lib/llamadas";
 import { descargarMarkdown } from "@/lib/markdown";
@@ -102,11 +102,28 @@ const ETIQUETA_FASE: Record<Fase, string> = {
   terminada: "Llamada terminada",
 };
 
+/** Lo que CC averigua en una llamada entrante (ver /api/identificar). */
+type Deteccion = {
+  tipo: string;
+  etapa: string;
+  nombre: string;
+  telefono: string;
+  propiedad: string;
+  busca: string;
+  presupuesto: string;
+  pago: string;
+  coincideId: string;
+  coincideNombre: string;
+};
+
+type FuenteAudio = "altavoz" | "computadora";
+
 type Props = {
   broker: string; // "Isai, de IV Real Estate": así lo presenta el saludo
   estiloBroker: string; // texto para el contexto del coach
   contacto: Contacto | null; // null = llamada de práctica
   prueba?: boolean; // llamada de prueba sin cuenta: 5 minutos y no guarda nada
+  entrante?: boolean; // te llama alguien: CC averigua quién es y crea o usa su ficha
 };
 
 const SEGUNDOS_PRUEBA = 5 * 60;
@@ -124,7 +141,7 @@ function aCliente(c: Contacto): Cliente {
   };
 }
 
-export default function Llamada({ broker, estiloBroker, contacto, prueba = false }: Props) {
+export default function Llamada({ broker, estiloBroker, contacto, prueba = false, entrante = false }: Props) {
   const inicial = contacto ? aCliente(contacto) : CLIENTE;
   const [cliente, setCliente] = useState<Cliente>(inicial);
   const [etapaId, setEtapaId] = useState(inicial.etapa);
@@ -140,6 +157,12 @@ export default function Llamada({ broker, estiloBroker, contacto, prueba = false
   const [cargandoResumen, setCargandoResumen] = useState(false);
   const [pestana, setPestana] = useState<"cliente" | "propiedad">("cliente");
   const [autoTurnos, setAutoTurnos] = useState(true);
+  const [fuenteAudio, setFuenteAudio] = useState<FuenteAudio>("altavoz");
+  // Llamada entrante: la ficha que se usa (la elegida, la encontrada o la nueva).
+  const [contactoActivo, setContactoActivo] = useState<Contacto | null>(contacto);
+  const [deteccion, setDeteccion] = useState<Deteccion | null>(null);
+  const [guardandoFicha, setGuardandoFicha] = useState(false);
+  const identificando = useRef({ enCurso: false, ultimo: 0, delCliente: 0, etapaPuesta: false });
 
   const etapa = etapaPorId(etapaId);
   const contexto = `${contextoTexto(cliente, PROPIEDAD)}\n\nBROKER: ${broker}. ${estiloBroker}`;
@@ -370,6 +393,84 @@ export default function Llamada({ broker, estiloBroker, contacto, prueba = false
     ponerTarjeta(t);
   }
 
+  // ---------- Llamada entrante: quién llama y qué busca ----------
+
+  useEffect(() => {
+    if (!entrante || contactoActivo) return;
+    const id = identificando.current;
+    const delCliente = lineas.filter((l) => l.quien === "cliente").length;
+    if (delCliente === 0 || delCliente === id.delCliente || id.enCurso || Date.now() - id.ultimo < 4000) return;
+    id.delCliente = delCliente;
+    id.enCurso = true;
+    id.ultimo = Date.now();
+    fetch("/api/identificar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lineas: lineas.map(({ quien, texto }) => ({ quien, texto })) }),
+    })
+      .then((resp) => (resp.ok ? (resp.json() as Promise<Deteccion>) : null))
+      .then((d) => {
+        if (!d) return;
+        setDeteccion(d);
+        setCliente((c) => ({
+          ...c,
+          nombre: d.nombre || c.nombre,
+          telefono: d.telefono || c.telefono,
+          origen: "Llamada entrante",
+          busca: d.busca || d.propiedad || c.busca,
+          presupuesto: d.presupuesto || c.presupuesto,
+          pago: d.pago || c.pago,
+        }));
+        // La etapa se pone sola una vez; después manda el broker.
+        if (!id.etapaPuesta && d.etapa) {
+          id.etapaPuesta = true;
+          setEtapaId(d.etapa);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        id.enCurso = false;
+      });
+  }, [lineas, entrante, contactoActivo]);
+
+  /** Crea la ficha del cliente nuevo con lo que se supo en la llamada. */
+  async function crearFicha(d: Deteccion) {
+    const fecha = new Date().toLocaleDateString("es-PA", { day: "numeric", month: "short" });
+    const c = await crearContacto({
+      nombre: d.nombre,
+      telefono: d.telefono,
+      origen: "Llamada entrante",
+      etapa: r.current.etapaId,
+      busca: d.busca || d.propiedad,
+      presupuesto: d.presupuesto,
+      pago: d.pago,
+      notas: d.propiedad ? [{ fecha, texto: `Llamó por: ${d.propiedad}` }] : [],
+    });
+    setContactoActivo(c);
+    return c;
+  }
+
+  /** Usa la ficha que ya existe (el cliente estaba en la base de datos). */
+  async function usarFicha(id: string) {
+    const c = await leerContacto(id);
+    setContactoActivo(c);
+    setCliente((actual) => ({ ...aCliente(c), busca: actual.busca !== CLIENTE.busca ? actual.busca : c.busca }));
+    return c;
+  }
+
+  async function confirmarFicha() {
+    if (!deteccion) return;
+    setGuardandoFicha(true);
+    try {
+      if (deteccion.coincideId) await usarFicha(deteccion.coincideId);
+      else if (deteccion.nombre) await crearFicha(deteccion);
+    } catch (e) {
+      setError(`No se pudo guardar la ficha: ${(e as Error).message}`);
+    } finally {
+      setGuardandoFicha(false);
+    }
+  }
+
   // ---------- Audio y Gemini ----------
 
   function alMensaje(m: LiveServerMessage) {
@@ -425,17 +526,19 @@ export default function Llamada({ broker, estiloBroker, contacto, prueba = false
     s.deteniendo = false;
     setFase("conectando");
     try {
+      // El audio se pide primero: el navegador solo deja compartir la pantalla
+      // justo después del clic.
+      const stream = await capturarAudio(fuenteAudio);
       await conectar();
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: true },
-      });
       const ctx = new AudioContext({ sampleRate: 16000 });
       await ctx.audioWorklet.addModule("/pcm-worklet.js");
-      const fuente = ctx.createMediaStreamSource(stream);
       const nodo = new AudioWorkletNode(ctx, "pcm-capture");
       const mudo = ctx.createGain();
       mudo.gain.value = 0;
-      fuente.connect(nodo).connect(mudo).connect(ctx.destination);
+      // Con audio de la computadora entran dos pistas (tu micrófono y la llamada)
+      // y se mezclan en una sola para transcribir.
+      for (const pista of stream.getAudioTracks()) ctx.createMediaStreamSource(new MediaStream([pista])).connect(nodo);
+      nodo.connect(mudo).connect(ctx.destination);
       nodo.port.onmessage = (ev: MessageEvent<{ pcm: ArrayBuffer; level: number }>) => {
         const { pcm, level } = ev.data;
         setNivel(level);
@@ -499,6 +602,12 @@ export default function Llamada({ broker, estiloBroker, contacto, prueba = false
     const historial = r.current.lineas.map(({ quien, texto }) => ({ quien, texto }));
     if (!historial.length) return;
 
+    // Llamada entrante sin ficha confirmada: se usa la que coincide o se crea una nueva.
+    let ficha = contactoActivo;
+    if (entrante && !ficha && deteccion) {
+      ficha = await (deteccion.coincideId ? usarFicha(deteccion.coincideId) : deteccion.nombre ? crearFicha(deteccion) : Promise.resolve(null)).catch(() => null);
+    }
+
     // Se guarda para Estudio (sin audio), y se completa cuando llega el resumen.
     const tarjetas = [...dichas, ...(tarjeta && !dichas.some((d) => d.id === tarjeta.id) ? [tarjeta] : [])];
     const idGuardada = prueba ? Promise.resolve(null) : guardarLlamada({
@@ -510,7 +619,7 @@ export default function Llamada({ broker, estiloBroker, contacto, prueba = false
       lineas: r.current.lineas.map(({ quien, texto, t }) => ({ quien, texto, t })),
       tarjetas: tarjetas.map(({ titulo, guion, t, msVoz }) => ({ titulo, guion, t, msVoz })),
       resumen: null,
-      contacto_id: contacto?.id ?? null,
+      contacto_id: ficha?.id ?? null,
     }).catch((e: Error) => {
       setError(`No se pudo guardar la llamada: ${e.message}`);
       return null as string | null;
@@ -528,17 +637,18 @@ export default function Llamada({ broker, estiloBroker, contacto, prueba = false
       const id = await idGuardada;
       if (id) await ponerResumen(id, data).catch((e: Error) => setError(`No se guardó el resumen: ${e.message}`));
       // La ficha del cliente y sus tareas se actualizan solas (no en la práctica).
-      if (contacto) {
+      if (ficha) {
         const r2 = data as Resumen;
+        const fichaId = ficha.id;
         await Promise.all([
-          actualizarContacto(contacto.id, {
+          actualizarContacto(fichaId, {
             busca: r2.datosCliente.busca,
             presupuesto: r2.datosCliente.presupuesto,
             pago: r2.datosCliente.pago,
             etapa: r2.siguienteEtapa,
-            notas: [{ fecha: new Date().toLocaleDateString("es-PA", { day: "numeric", month: "short" }), texto: r2.resumen }, ...cliente.notas].slice(0, 20),
+            notas: [{ fecha: new Date().toLocaleDateString("es-PA", { day: "numeric", month: "short" }), texto: r2.resumen }, ...ficha.notas].slice(0, 20),
           }),
-          crearTareas(r2.tareas.map((t) => ({ tarea: t.tarea, cuando: t.cuando, contacto_id: contacto.id, llamada_id: id }))),
+          crearTareas(r2.tareas.map((t) => ({ tarea: t.tarea, cuando: t.cuando, contacto_id: fichaId, llamada_id: id }))),
         ]).catch((e: Error) => setError(`No se actualizó la ficha del cliente: ${e.message}`));
       }
       setCliente((c) => ({
@@ -635,6 +745,12 @@ export default function Llamada({ broker, estiloBroker, contacto, prueba = false
                 <>
                   <h1 className="text-4xl font-semibold tracking-tight text-zinc-300">Listo para la llamada</h1>
                   <p className="mt-4 text-xl text-zinc-400">Al contestar, toca «Empezar llamada». La primera tarjeta es tu saludo.</p>
+                  {!contacto && !prueba && !entrante && (
+                    <Link href="/llamada?entrante=1" className="mt-4 inline-block text-sm text-zinc-500 underline">
+                      ¿Te está llamando alguien? Usa «Me están llamando» y CC averigua quién es.
+                    </Link>
+                  )}
+                  {entrante && <p className="mt-3 text-sm text-zinc-500">Llamada entrante: CC averigua quién llama, qué busca y si ya es tu cliente.</p>}
                 </>
               )}
               {fase === "pensando" && <p className="mt-4 text-sm text-zinc-500">El cliente habló. Preparando tu respuesta…</p>}
@@ -779,9 +895,35 @@ export default function Llamada({ broker, estiloBroker, contacto, prueba = false
                     <div>
                       <p className="font-semibold">{cliente.nombre}</p>
                       <p className="text-xs text-zinc-500">{cliente.telefono} · {cliente.origen}</p>
-                      {!contacto && <p className="mt-1 inline-block rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-zinc-500">{prueba ? "Prueba · no se guarda" : "Práctica"}</p>}
+                      {!contactoActivo && <p className="mt-1 inline-block rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-zinc-500">{prueba ? "Prueba · no se guarda" : entrante ? "Llamada entrante" : "Práctica"}</p>}
                     </div>
                   </div>
+                  {entrante && (
+                    <div className="anim-linea rounded-2xl bg-zinc-50 p-3">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">Quién llama</p>
+                      {!deteccion ? (
+                        <p className="mt-1 text-zinc-500">{lineas.some((l) => l.quien === "cliente") ? "Identificando la llamada…" : "Cuando el cliente hable, CC averigua quién es, qué busca y si ya es tu cliente."}</p>
+                      ) : (
+                        <>
+                          <p className="mt-1 font-medium">{deteccion.tipo}</p>
+                          {deteccion.propiedad && <p className="mt-0.5 text-xs text-zinc-500">Llama por: {deteccion.propiedad}</p>}
+                          {contactoActivo ? (
+                            <p className="mt-2 text-xs text-zinc-600">✓ Se guarda en la ficha de {contactoActivo.nombre}.</p>
+                          ) : deteccion.coincideId ? (
+                            <button disabled={guardandoFicha} onClick={() => void confirmarFicha()} className="anim-toque mt-2 w-full rounded-xl bg-black py-2 text-xs font-semibold text-white disabled:opacity-40">
+                              Ya es tu cliente: usar la ficha de {deteccion.coincideNombre}
+                            </button>
+                          ) : deteccion.nombre ? (
+                            <button disabled={guardandoFicha} onClick={() => void confirmarFicha()} className="anim-toque mt-2 w-full rounded-xl bg-black py-2 text-xs font-semibold text-white disabled:opacity-40">
+                              Cliente nuevo: crear la ficha de {deteccion.nombre}
+                            </button>
+                          ) : (
+                            <p className="mt-2 text-xs text-zinc-400">Aún no dijo su nombre.</p>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  )}
                   <label className="block text-xs text-zinc-500">
                     Etapa del embudo
                     <select
@@ -834,7 +976,7 @@ export default function Llamada({ broker, estiloBroker, contacto, prueba = false
           </section>
 
           {/* Abajo 2: tech */}
-          <section className="order-2 flex flex-col rounded-3xl bg-white p-5 lg:order-none lg:min-h-0">
+          <section className="order-2 flex flex-col rounded-3xl bg-white p-5 lg:order-none lg:min-h-0 lg:overflow-auto">
             <Encabezado titulo="Tech" />
             <div className="mt-4 space-y-4 text-sm">
               <div>
@@ -852,6 +994,25 @@ export default function Llamada({ broker, estiloBroker, contacto, prueba = false
               </div>
             </div>
             <div className="mt-auto space-y-3 pt-4">
+              <div className="rounded-2xl bg-zinc-50 p-3 text-sm">
+                <p className="text-xs text-zinc-500">Cómo escucha CC · {fuenteAudio === "altavoz" ? "celular en altavoz" : "con audífonos, compartes el audio"}</p>
+                <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+                  {([
+                    ["altavoz", "Altavoz"],
+                    ["computadora", "En la compu"],
+                  ] as const).map(([id, texto]) => (
+                    <button
+                      key={id}
+                      disabled={activa}
+                      onClick={() => setFuenteAudio(id)}
+                      title={id === "altavoz" ? "El celular en altavoz, cerca de la compu." : "WhatsApp en la compu, Meet, Zoom o Enlace Móvil. Puedes usar audífonos."}
+                      className={`rounded-xl px-2 py-1.5 text-xs font-medium transition-colors duration-150 disabled:opacity-50 ${fuenteAudio === id ? "bg-black text-white" : "bg-white text-zinc-600"}`}
+                    >
+                      {texto}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <label className="flex items-center justify-between rounded-2xl bg-zinc-50 px-3 py-2.5 text-sm">
                 <span>
                   Turnos automáticos
@@ -980,4 +1141,37 @@ function Lista({ titulo, items, tenue }: { titulo: string; items: string[]; tenu
       </ul>
     </div>
   );
+}
+
+/**
+ * Altavoz: el micrófono de la computadora oye el celular en altavoz.
+ * Computadora: la llamada suena en la computadora (WhatsApp Web o de escritorio,
+ * Meet, Zoom, o el celular conectado con Enlace Móvil / Phone Link). Se captura
+ * el audio del sistema más tu micrófono, y puedes usar audífonos.
+ */
+async function capturarAudio(fuente: FuenteAudio): Promise<MediaStream> {
+  if (fuente === "altavoz") {
+    return navigator.mediaDevices.getUserMedia({
+      audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: true },
+    });
+  }
+  if (!navigator.mediaDevices.getDisplayMedia) throw new Error("Este navegador no puede escuchar el audio de la computadora. Usa Chrome o Edge.");
+  const pantalla = await navigator.mediaDevices.getDisplayMedia({
+    video: true,
+    audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+    // Chrome: ofrecer el audio de todo el sistema (Windows) y no la pestaña actual.
+    ...({ systemAudio: "include", selfBrowserSurface: "exclude" } as object),
+  });
+  pantalla.getVideoTracks().forEach((t) => t.stop());
+  const audioLlamada = pantalla.getAudioTracks();
+  if (!audioLlamada.length) {
+    throw new Error("No llegó el audio de la llamada. Al compartir, activa «Compartir también el audio del sistema» (o el de la pestaña de la llamada).");
+  }
+  const micro = await navigator.mediaDevices
+    .getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+    .catch(() => {
+      audioLlamada.forEach((t) => t.stop());
+      throw new Error("Falta permiso para el micrófono.");
+    });
+  return new MediaStream([...micro.getAudioTracks(), ...audioLlamada]);
 }

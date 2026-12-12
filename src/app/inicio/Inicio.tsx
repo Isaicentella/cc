@@ -166,6 +166,10 @@ export default function Inicio({ perfil }: { perfil: Perfil }) {
                       </button>
                     ))}
                   </div>
+                  <Link href="/llamada?entrante=1" className="mt-1 block rounded-xl bg-zinc-100 px-3 py-2 text-sm font-medium hover:bg-zinc-200">
+                    Me están llamando
+                    <span className="block text-xs font-normal text-zinc-500">CC averigua quién es y crea o usa su ficha</span>
+                  </Link>
                   <Link href="/llamada" className="mt-1 block rounded-xl px-3 py-2 text-sm text-zinc-500 hover:bg-zinc-100">
                     Llamada de práctica
                   </Link>
