@@ -556,8 +556,8 @@ export default function Llamada({ broker, estiloBroker, contacto }: Props) {
   const pasoAhora = tarjeta?.paso ?? null;
 
   return (
-    <main className="min-h-screen bg-zinc-200/70 p-3 text-zinc-900 lg:h-screen lg:overflow-hidden">
-      <div className="flex h-full gap-3">
+    <main className="min-h-dvh bg-zinc-200/70 p-3 text-zinc-900 lg:h-dvh lg:overflow-hidden">
+      <div className="flex h-full flex-col gap-3 lg:flex-row">
         <BarraNavegacion activa="llamada" />
 
         {/* ------- Contenido ------- */}
@@ -719,7 +719,7 @@ export default function Llamada({ broker, estiloBroker, contacto }: Props) {
                     <div>
                       <p className="font-semibold">{cliente.nombre}</p>
                       <p className="text-xs text-zinc-500">{cliente.telefono} · {cliente.origen}</p>
-                      {!contacto && <p className="mt-1 inline-block rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-zinc-500">Práctica · cliente ficticio</p>}
+                      {!contacto && <p className="mt-1 inline-block rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-zinc-500">Práctica</p>}
                     </div>
                   </div>
                   <label className="block text-xs text-zinc-500">

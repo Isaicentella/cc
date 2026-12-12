@@ -1,4 +1,4 @@
-// Datos de prueba. TODO ES FICTICIO (prueba con Lucas haciendo de cliente).
+// Datos de práctica. La propiedad es un EJEMPLO hasta que exista la sección Propiedades.
 // Más adelante esto sale de Supabase.
 
 export type Cliente = {
@@ -34,21 +34,19 @@ export type Propiedad = {
 export const BROKER = "Isai, de IV Real Estate";
 
 export const CLIENTE: Cliente = {
-  nombre: "Lucas",
-  telefono: "+507 6000-0000 (ficticio)",
-  origen: "Anuncio del apartamento",
+  nombre: "Cliente nuevo",
+  telefono: "",
+  origen: "Por descubrir",
   etapa: "onboarding",
   busca: "Por descubrir",
   presupuesto: "Por descubrir",
   pago: "Por descubrir (contado o hipoteca)",
-  notas: [
-    { fecha: "Hoy", texto: "Vio el anuncio y llama por primera vez." },
-  ],
+  notas: [],
 };
 
 export const PROPIEDAD: Propiedad = {
   codigo: "IV-0001",
-  titulo: "PH Brisas del Parque (ficticio)",
+  titulo: "Apartamento de ejemplo",
   zona: "San Francisco, Ciudad de Panamá",
   operacion: "Venta",
   precio: 285000,

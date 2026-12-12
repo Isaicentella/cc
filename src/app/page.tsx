@@ -2,52 +2,66 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
+import { Movimiento } from "@/components/Movimiento";
 
 export const metadata: Metadata = {
-  title: "CC · Coach en vivo para tus llamadas de venta",
+  title: "CC · Tu asistente de ventas en vivo",
   description:
-    "CC escucha tu llamada, te sugiere qué decir en el momento y al colgar te deja las notas, las tareas y tu nota de coach. Para brokers de bienes raíces.",
+    "CC es un asistente de ventas en vivo para brokers de bienes raíces: escucha tu llamada, te dice qué responder y organiza tus clientes y tareas mientras hablas.",
 };
 
-const MOMENTOS = [
+const VERBOS = [
   {
     titulo: "Escucha",
-    texto: "Transcribe la llamada en vivo desde el micrófono de tu laptop, con tu celular en altavoz.",
+    texto: "Oye la llamada desde tu laptop y la escribe palabra por palabra mientras hablas.",
     img: "/dither-escucha.png",
   },
   {
-    titulo: "Guía",
-    texto: "Te muestra qué responder en el momento: algo en común, un cumplido sincero, la siguiente pregunta.",
+    titulo: "Ayuda",
+    texto: "Te muestra qué responder en el momento: la objeción, el dato de la propiedad, la siguiente pregunta.",
     img: "/dither-guia.png",
   },
   {
-    titulo: "Resume",
-    texto: "Al colgar, actualiza la ficha del cliente, crea las tareas y te da tu nota de coach.",
+    titulo: "Organiza",
+    texto: "Llena la ficha del cliente y anota tus tareas. Tú solo conversas.",
     img: "/dither-resume.png",
   },
 ];
 
 const PASOS = [
-  ["01", "Elige al cliente", "Abres CC en tu laptop y eliges a quién vas a llamar."],
-  ["02", "Llama en altavoz", "Marcas desde tu celular. CC escucha y te va guiando."],
-  ["03", "Cuelga y sigue", "Las notas y las tareas quedan listas en tu inicio."],
+  ["01", "Elige al cliente", "Abre CC en tu laptop y elige a quién vas a llamar."],
+  ["02", "Llama en altavoz", "Marca desde tu celular. CC escucha y te ayuda en vivo."],
+  ["03", "Cierra la llamada", "Tus clientes y tus tareas ya quedaron al día."],
 ];
+
+const CINTA = ["Escucha", "Ayuda", "Organiza", "En vivo", "Common + Compliment", "Hecho para brokers"];
+
+function Flecha() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}
 
 export default function Landing() {
   return (
-    <div className="min-h-screen bg-cream text-ocean">
+    <div className="tema-claro min-h-screen bg-cream text-ocean">
+      <Movimiento />
+
       {/* Barra flotante */}
       <header className="fixed inset-x-0 top-4 z-20 flex justify-center px-4">
-        <nav className="flex w-full max-w-3xl items-center justify-between rounded-full bg-white/85 py-2 pl-4 pr-2 shadow-sm backdrop-blur">
-          <Link href="/" aria-label="CC">
+        <nav className="lx-entra flex w-full max-w-3xl items-center justify-between rounded-full bg-white/85 py-2 pl-4 pr-2 shadow-sm backdrop-blur">
+          <Link href="/" aria-label="CC, inicio">
             <Logo tamano={30} conTexto />
           </Link>
           <div className="hidden items-center gap-6 text-sm text-zinc-600 sm:flex">
-            <a href="#momentos" className="hover:text-ocean">Qué hace</a>
-            <a href="#como-funciona" className="hover:text-ocean">Cómo funciona</a>
+            <a href="#que-hace" className="transition-colors duration-150 hover:text-ocean">Qué hace</a>
+            <a href="#como-funciona" className="transition-colors duration-150 hover:text-ocean">Cómo funciona</a>
+            <a href="#precio" className="transition-colors duration-150 hover:text-ocean">Precio</a>
           </div>
           <div className="flex items-center gap-1">
-            <Link href="/inicio" className="rounded-full px-4 py-2 text-sm font-medium hover:bg-zinc-100">
+            <Link href="/inicio" className="rounded-full px-4 py-2 text-sm font-medium transition-colors duration-150 hover:bg-zinc-100">
               Entrar
             </Link>
             <Link href="/entrar?modo=registro" className="anim-toque rounded-full bg-ocean px-4 py-2 text-sm font-medium text-cream">
@@ -61,54 +75,98 @@ export default function Landing() {
         {/* Portada */}
         <section className="relative overflow-hidden rounded-[2rem] bg-ocean text-cream">
           <div className="trama pointer-events-none absolute inset-0 text-cream opacity-[0.06]" />
-          <div className="relative grid min-h-[92vh] items-end gap-10 px-6 pb-12 pt-32 sm:px-12 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:pb-16">
+          <div className="relative grid min-h-[92dvh] items-center gap-12 px-6 pb-14 pt-32 sm:px-12 lg:grid-cols-[1.15fr_1fr]">
             <div>
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-beige">Coach en vivo para brokers</p>
-              <h1 className="mt-5 font-serif text-6xl leading-[0.95] sm:text-7xl lg:text-8xl">
-                Common
-                <br />
-                <span className="italic text-beige">+</span> Compliment
-              </h1>
-              <p className="mt-6 max-w-lg text-lg text-cream/75">
-                Encuentra algo en común, haz un cumplido sincero y deja que CC te sople el resto de la llamada.
+              <p className="lx-entra flex items-center gap-3 font-mono text-xs uppercase tracking-[0.2em] text-beige">
+                <span className="lx-late inline-block h-2 w-2 rounded-full bg-beige text-beige" />
+                Asistente de ventas en vivo
               </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/entrar?modo=registro" className="anim-toque rounded-full bg-cream px-6 py-3 text-sm font-semibold text-ocean">
-                  Crear cuenta
+              <h1 className="mt-5 font-serif text-6xl leading-[0.98] sm:text-7xl lg:text-8xl">
+                <span className="lx-linea"><span>Vende mejor</span></span>
+                <span className="lx-linea"><span>en cada <span className="italic text-beige">llamada.</span></span></span>
+              </h1>
+              <p className="lx-entra mt-6 max-w-lg text-lg text-cream/75" style={{ "--i": 1 } as React.CSSProperties}>
+                CC escucha tu llamada, te dice qué responder y organiza tus clientes y tareas. Todo mientras hablas.
+              </p>
+              <div className="lx-entra mt-8 flex flex-wrap gap-3" style={{ "--i": 2 } as React.CSSProperties}>
+                <Link href="/entrar?modo=registro" className="lx-boton anim-toque flex items-center gap-2 rounded-full bg-cream px-6 py-3.5 text-sm font-semibold text-ocean">
+                  Empezar con CC <Flecha />
                 </Link>
-                <a href="#como-funciona" className="anim-toque rounded-full border border-cream/30 px-6 py-3 text-sm font-semibold text-cream">
+                <a href="#como-funciona" className="anim-toque rounded-full border border-cream/30 px-6 py-3.5 text-sm font-semibold text-cream transition-colors duration-150 hover:bg-cream/10">
                   Ver cómo funciona
                 </a>
               </div>
+              <p className="lx-entra mt-10 font-serif text-2xl text-cream/60" style={{ "--i": 3 } as React.CSSProperties}>
+                CC{" "}
+                <span className="lx-palabras text-cream">
+                  <span>
+                    <span>escucha.</span>
+                    <span>ayuda.</span>
+                    <span>organiza.</span>
+                  </span>
+                </span>
+              </p>
             </div>
 
-            {/* Audífono + tarjeta en vivo */}
-            <div className="relative mx-auto w-full max-w-md">
-              <Image src="/logo-cream.png" alt="" width={826} height={826} priority className="pixelado w-full" />
-              <div className="anim-tarjeta absolute -bottom-2 left-0 right-6 rounded-2xl bg-cream p-4 text-ocean shadow-xl sm:-left-10">
+            {/* Audífono y película del producto, uno debajo del otro */}
+            <div className="lx-entra mx-auto w-full max-w-sm" style={{ "--i": 3 } as React.CSSProperties}>
+              <div className="relative mx-auto aspect-square w-3/4 text-cream/40">
+                <span className="lx-aro" />
+                <span className="lx-aro" />
+                <span className="lx-aro" />
+                <Image src="/logo-cream.png" alt="" width={826} height={826} priority className="lx-flota pixelado relative w-full" />
+              </div>
+
+              <div className="mt-4 rounded-3xl bg-cream p-4 text-ocean shadow-2xl">
                 <div className="flex items-center gap-2 font-mono text-[11px] text-zinc-500">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-ocean" />
-                  En vivo · 00:01:12
+                  <span className="lx-late inline-block h-2 w-2 rounded-full bg-ocean text-ocean" />
+                  En vivo
+                  <span className="lx-onda ml-auto flex items-center gap-[3px] text-ocean">
+                    {[0, 1, 2, 3, 4, 5, 6].map((i) => <i key={i} style={{ "--i": i } as React.CSSProperties} />)}
+                  </span>
                 </div>
-                <p className="mt-2 text-sm text-zinc-600">Cliente: «Buscamos algo cerca del colegio de los niños.»</p>
-                <p className="mt-2 border-t border-zinc-200 pt-2 text-sm font-semibold">
-                  CC: Pregúntele en qué colegio están y comente que usted conoce la zona.
-                </p>
+                <div className="mt-3 space-y-2 text-sm">
+                  <div className="lx-esc1 rounded-2xl bg-zinc-200/60 p-3">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">Escucha · cliente</p>
+                    <p className="mt-1">«¿Y el mantenimiento qué incluye?»</p>
+                  </div>
+                  <div className="lx-esc2 rounded-2xl bg-ocean p-3 text-cream">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-beige">Ayuda · qué responder</p>
+                    <p className="mt-1 font-medium">Dile qué incluye y pregúntale qué es lo más importante para su familia.</p>
+                  </div>
+                  <div className="lx-esc3 flex items-center gap-2 rounded-2xl border border-zinc-300 p-3">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ocean text-[10px] text-cream">✓</span>
+                    <p><span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">Organiza · tarea </span>Enviar la ficha hoy</p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Tres momentos */}
-        <section id="momentos" className="mx-auto max-w-6xl scroll-mt-24 px-3 py-24">
-          <h2 className="max-w-2xl font-serif text-5xl leading-tight sm:text-6xl">
-            Durante y <span className="italic">después</span> de cada llamada.
+        {/* Cinta */}
+        <div className="overflow-hidden py-6" aria-hidden>
+          <div className="lx-cinta font-serif text-3xl text-ocean/30">
+            {[...CINTA, ...CINTA].map((t, i) => (
+              <span key={i} className="flex items-center gap-8 pr-8">
+                {t}
+                <Image src="/logo-ocean.png" alt="" width={826} height={826} className="pixelado h-7 w-7 opacity-40" />
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Tres verbos */}
+        <section id="que-hace" className="mx-auto max-w-6xl scroll-mt-24 px-3 pb-24 pt-14">
+          <p data-lx className="font-mono text-xs uppercase tracking-[0.2em] text-zinc-500">Qué hace</p>
+          <h2 data-lx className="mt-4 max-w-3xl font-serif text-5xl leading-tight sm:text-6xl">
+            Tú conversas. CC hace <span className="italic">lo demás.</span>
           </h2>
           <div className="mt-12 grid gap-3 md:grid-cols-3">
-            {MOMENTOS.map((m) => (
-              <article key={m.titulo} className="rounded-3xl bg-white p-6">
-                <div className="flex aspect-square items-center justify-center rounded-2xl bg-cream">
-                  <Image src={m.img} alt="" width={480} height={480} className="pixelado w-2/3" />
+            {VERBOS.map((m, i) => (
+              <article key={m.titulo} data-lx style={{ "--i": i } as React.CSSProperties} className="lx-tarjeta rounded-3xl bg-white p-6">
+                <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-cream">
+                  <Image src={m.img} alt="" width={480} height={480} className="pixelado w-1/2" />
                 </div>
                 <h3 className="mt-6 font-serif text-3xl">{m.titulo}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-zinc-600">{m.texto}</p>
@@ -120,36 +178,66 @@ export default function Landing() {
         {/* Cómo funciona */}
         <section id="como-funciona" className="scroll-mt-24 rounded-[2rem] bg-zinc-950 px-6 py-20 text-cream sm:px-12">
           <div className="mx-auto max-w-6xl">
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-beige">Cómo funciona</p>
-            <h2 className="mt-4 font-serif text-5xl leading-tight sm:text-6xl">
+            <p data-lx className="font-mono text-xs uppercase tracking-[0.2em] text-beige">Cómo funciona</p>
+            <h2 data-lx className="mt-4 font-serif text-5xl leading-tight sm:text-6xl">
               Tu laptop escucha.
               <br />
               <span className="italic text-beige">Tú cierras.</span>
             </h2>
             <ol className="mt-14 grid gap-3 md:grid-cols-3">
-              {PASOS.map(([n, t, d]) => (
-                <li key={n} className="rounded-3xl border border-cream/10 bg-cream/5 p-6">
+              {PASOS.map(([n, t, d], i) => (
+                <li key={n} data-lx style={{ "--i": i } as React.CSSProperties} className="rounded-3xl border border-cream/10 bg-cream/5 p-6 transition-colors duration-300 hover:bg-cream/10">
                   <span className="font-mono text-sm text-beige">{n}</span>
                   <p className="mt-8 text-xl font-medium">{t}</p>
                   <p className="mt-2 text-sm text-cream/60">{d}</p>
                 </li>
               ))}
             </ol>
-            <p className="mt-10 max-w-2xl text-sm text-cream/50">
+            <p data-lx className="mt-10 max-w-2xl text-sm text-cream/50">
               CC no guarda el audio: solo el texto de la llamada, en tu cuenta. Te recomendamos avisarle a tu cliente que
               tomas notas de la llamada.
             </p>
           </div>
         </section>
 
+        {/* Por qué CC */}
+        <section className="mx-auto grid max-w-6xl items-center gap-10 px-3 py-24 md:grid-cols-2">
+          <div>
+            <p data-lx className="font-mono text-xs uppercase tracking-[0.2em] text-zinc-500">Por qué se llama CC</p>
+            <h2 data-lx className="mt-4 font-serif text-5xl leading-tight sm:text-6xl">
+              Common <span className="italic text-zinc-400">+</span> Compliment
+            </h2>
+          </div>
+          <p data-lx className="text-lg leading-relaxed text-zinc-600">
+            Las mejores llamadas empiezan igual: encuentras algo en común con tu cliente y le haces un cumplido sincero.
+            CC te ayuda a lograrlo en cada llamada y se encarga del resto.
+          </p>
+        </section>
+
+        {/* Precio */}
+        <section id="precio" className="mx-auto max-w-6xl scroll-mt-24 px-3 pb-10">
+          <div data-lx className="flex flex-wrap items-end justify-between gap-8 rounded-[2rem] bg-white p-8 sm:p-12">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-zinc-500">Precio</p>
+              <p className="mt-4 font-serif text-7xl leading-none">
+                US$10 <span className="text-3xl text-zinc-500">al mes</span>
+              </p>
+              <p className="mt-4 max-w-md text-sm text-zinc-600">Un solo plan. Todo incluido: llamadas en vivo, clientes y tareas.</p>
+            </div>
+            <Link href="/entrar?modo=registro" className="lx-boton anim-toque flex items-center gap-2 rounded-full bg-ocean px-8 py-4 text-sm font-semibold text-cream">
+              Empezar con CC <Flecha />
+            </Link>
+          </div>
+        </section>
+
         {/* Cierre */}
         <section className="mx-auto flex max-w-6xl flex-col items-center px-3 py-28 text-center">
-          <Image src="/logo-ocean.png" alt="" width={826} height={826} className="pixelado w-28" />
-          <h2 className="mt-8 font-serif text-5xl sm:text-6xl">
-            Tu próxima llamada, <span className="italic">con coach.</span>
+          <Image data-lx src="/logo-ocean.png" alt="" width={826} height={826} className="lx-flota pixelado w-28" />
+          <h2 data-lx className="mt-8 font-serif text-5xl sm:text-6xl">
+            Tu próxima llamada, <span className="italic">con CC.</span>
           </h2>
-          <Link href="/entrar?modo=registro" className="anim-toque mt-8 rounded-full bg-ocean px-8 py-3.5 text-sm font-semibold text-cream">
-            Crear cuenta
+          <Link data-lx href="/entrar?modo=registro" className="lx-boton anim-toque mt-8 flex items-center gap-2 rounded-full bg-ocean px-8 py-4 text-sm font-semibold text-cream">
+            Empezar con CC <Flecha />
           </Link>
         </section>
       </main>

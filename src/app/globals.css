@@ -1,14 +1,55 @@
 @import "tailwindcss";
 
 /* ---------- Paleta CC: Cream, Beige y Deep Ocean ----------
-   Los grises de Tailwind (zinc) y el negro se reemplazan por la paleta,
-   así toda la app la usa sin cambiar cada clase. */
+   Todo color es un token. Los grises de Tailwind (zinc), black y white apuntan
+   a estos tokens, así toda la app cambia de tema sin tocar cada clase.
+   Ver docs/SETTINGS-Y-TEMA.md. MANTENER IGUALES los dos bloques oscuros. */
 :root {
   --cream: #eee8df;
   --beige: #c4bcb0;
   --ocean: #2c365a;
-  --background: var(--cream);
-  --foreground: var(--ocean);
+  --c-white: #faf7f2;
+  --c-black: #2c365a;
+  --c-50: #f4f0e9;
+  --c-100: #eee8df;
+  --c-200: #ddd6cb;
+  --c-300: #c4bcb0;
+  --c-400: #9c968d;
+  --c-500: #6e6e78;
+  --c-600: #555c75;
+  --c-700: #444b69;
+  --c-800: #384061;
+  --c-900: #2c365a;
+  --c-950: #212945;
+  --background: var(--c-100);
+  --foreground: var(--c-900);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --c-white: #1d2440; --c-black: #eee8df;
+    --c-50: #232b4a; --c-100: #283154; --c-200: #111528; --c-300: #3a4468;
+    --c-400: #7f86a3; --c-500: #a4a9c0; --c-600: #bcc0d2; --c-700: #d0d2df;
+    --c-800: #dedcd9; --c-900: #eee8df; --c-950: #f6f2ea;
+    --background: #111528; --foreground: #eee8df;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --c-white: #1d2440; --c-black: #eee8df;
+  --c-50: #232b4a; --c-100: #283154; --c-200: #111528; --c-300: #3a4468;
+  --c-400: #7f86a3; --c-500: #a4a9c0; --c-600: #bcc0d2; --c-700: #d0d2df;
+  --c-800: #dedcd9; --c-900: #eee8df; --c-950: #f6f2ea;
+  --background: #111528; --foreground: #eee8df;
+  color-scheme: dark;
+}
+/* Páginas de marca (landing, login): siempre claras. */
+.tema-claro {
+  --c-white: #faf7f2; --c-black: #2c365a;
+  --c-50: #f4f0e9; --c-100: #eee8df; --c-200: #ddd6cb; --c-300: #c4bcb0;
+  --c-400: #9c968d; --c-500: #6e6e78; --c-600: #555c75; --c-700: #444b69;
+  --c-800: #384061; --c-900: #2c365a; --c-950: #212945;
+  color-scheme: light;
 }
 
 @theme inline {
@@ -17,32 +58,40 @@
   --color-cream: #eee8df;
   --color-beige: #c4bcb0;
   --color-ocean: #2c365a;
-  --color-white: #faf7f2;
-  --color-black: #2c365a;
-  --color-zinc-50: #f4f0e9;
-  --color-zinc-100: #eee8df;
-  --color-zinc-200: #ddd6cb;
-  --color-zinc-300: #c4bcb0;
-  --color-zinc-400: #9c968d;
-  --color-zinc-500: #6e6e78;
-  --color-zinc-600: #555c75;
-  --color-zinc-700: #444b69;
-  --color-zinc-800: #384061;
-  --color-zinc-900: #2c365a;
-  --color-zinc-950: #212945;
+  --color-white: var(--c-white);
+  --color-black: var(--c-black);
+  --color-zinc-50: var(--c-50);
+  --color-zinc-100: var(--c-100);
+  --color-zinc-200: var(--c-200);
+  --color-zinc-300: var(--c-300);
+  --color-zinc-400: var(--c-400);
+  --color-zinc-500: var(--c-500);
+  --color-zinc-600: var(--c-600);
+  --color-zinc-700: var(--c-700);
+  --color-zinc-800: var(--c-800);
+  --color-zinc-900: var(--c-900);
+  --color-zinc-950: var(--c-950);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-serif: var(--font-serif-display);
 }
 
+html, body { overflow-x: clip; }
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  transition: background-color .25s ease, color .25s ease;
 }
 
 /* Estética 1-bit: los píxeles se ven, no se suavizan. */
-.pixelado {
+.pixelado { image-rendering: pixelated; }
+/* Logo que toma el color del texto (sirve en claro y en oscuro). */
+.logo-tinta {
+  display: inline-block;
+  background-color: currentColor;
+  -webkit-mask: url(/logo-ocean.png) center / contain no-repeat;
+  mask: url(/logo-ocean.png) center / contain no-repeat;
   image-rendering: pixelated;
 }
 /* Trama de tablero (dither) como fondo decorativo. */
@@ -90,3 +139,59 @@ body {
   .anim-toque:active:not(:disabled) { transform: none; }
 }
 @keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+
+
+/* ---------- Landing (prefijo lx-; ver docs/WEB-MOTION.md) ---------- */
+@keyframes lx-sube { from { transform: translateY(105%); } }
+@keyframes lx-entra { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } }
+@keyframes lx-flota { 50% { transform: translateY(-10px) rotate(-1.5deg); } }
+@keyframes lx-aro { from { transform: scale(0.6); opacity: .5; } to { transform: scale(1.5); opacity: 0; } }
+@keyframes lx-late { from { transform: scale(0.6); opacity: .9; } to { transform: scale(2.2); opacity: 0; } }
+@keyframes lx-palabras { 0%, 28% { transform: translateY(0); } 33%, 61% { transform: translateY(-33.333%); } 66%, 94% { transform: translateY(-66.666%); } 100% { transform: translateY(0); } }
+@keyframes lx-cinta { to { transform: translateX(-50%); } }
+@keyframes lx-barra { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
+/* Película del producto: 3 escenas en bucle de 10 s. */
+@keyframes lx-esc1 { 0%, 4% { opacity: 0; transform: translateY(10px); } 9%, 92% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; } }
+@keyframes lx-esc2 { 0%, 30% { opacity: 0; transform: translateY(10px); } 35%, 92% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; } }
+@keyframes lx-esc3 { 0%, 58% { opacity: 0; transform: translateY(10px); } 63%, 92% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; } }
+@keyframes lx-up { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.lx-linea { display: block; overflow: hidden; padding-bottom: .08em; }
+.lx-linea > span { display: block; animation: lx-sube .9s var(--ease-enter) backwards; }
+.lx-linea:nth-child(2) > span { animation-delay: 90ms; }
+.lx-linea:nth-child(3) > span { animation-delay: 180ms; }
+.lx-entra { animation: lx-entra .8s var(--ease-enter) backwards; animation-delay: calc(var(--i, 0) * 80ms + 250ms); }
+.lx-flota { animation: lx-flota 6s ease-in-out infinite; }
+.lx-aro { position: absolute; inset: 12%; border-radius: 9999px; border: 2px dashed currentColor; animation: lx-aro 3.6s linear infinite; }
+.lx-aro:nth-child(2) { animation-delay: 1.2s; }
+.lx-aro:nth-child(3) { animation-delay: 2.4s; }
+.lx-late { position: relative; }
+.lx-late::after { content: ""; position: absolute; inset: 0; border-radius: 9999px; background: currentColor; animation: lx-late 1.6s ease-out infinite; }
+.lx-palabras { display: inline-block; height: 1.15em; overflow: hidden; vertical-align: bottom; }
+.lx-palabras > span { display: flex; flex-direction: column; animation: lx-palabras 7s var(--ease-move) infinite; }
+.lx-palabras > span > span { height: 1.15em; line-height: 1.15; }
+.lx-cinta { display: flex; width: max-content; animation: lx-cinta 28s linear infinite; }
+.lx-onda > i { display: block; width: 3px; height: 18px; border-radius: 2px; background: currentColor; transform-origin: center; animation: lx-barra 1s ease-in-out infinite; animation-delay: calc(var(--i) * -130ms); }
+.lx-esc1 { animation: lx-esc1 10s var(--ease-enter) infinite both; }
+.lx-esc2 { animation: lx-esc2 10s var(--ease-enter) infinite both; }
+.lx-esc3 { animation: lx-esc3 10s var(--ease-enter) infinite both; }
+.lx-tarjeta { transition: transform .35s var(--ease-enter), box-shadow .35s var(--ease-enter); }
+.lx-tarjeta:hover { transform: translateY(-6px); box-shadow: 0 18px 40px -20px rgb(44 54 90 / .45); }
+.lx-tarjeta:hover img { transform: scale(1.06) rotate(-2deg); }
+.lx-tarjeta img { transition: transform .5s var(--ease-enter); }
+.lx-boton svg { transition: transform .3s var(--ease-enter); }
+.lx-boton:hover svg { transform: translateX(4px); }
+
+/* Aparición ligada al scroll, con respaldo. Sin JavaScript todo se ve completo. */
+@supports (animation-timeline: view()) {
+  [data-lx] { animation: lx-up linear both; animation-timeline: view(); animation-range: entry calc(var(--i, 0) * 6%) cover calc(24% + var(--i, 0) * 4%); }
+}
+@supports not (animation-timeline: view()) {
+  .lx-motion [data-lx] { opacity: 0; transform: translateY(30px); transition: transform .9s cubic-bezier(.2,.7,.2,1), opacity .9s ease; transition-delay: calc(var(--i, 0) * 80ms); }
+  .lx-motion [data-lx].lx-visto { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lx-linea > span, .lx-entra, .lx-flota, .lx-aro, .lx-late::after, .lx-palabras > span, .lx-cinta, .lx-onda > i { animation: none; }
+  .lx-esc1, .lx-esc2, .lx-esc3 { animation: none; opacity: 1; }
+  [data-lx] { animation: none !important; opacity: 1 !important; transform: none !important; }
+}

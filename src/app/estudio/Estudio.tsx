@@ -70,8 +70,8 @@ export default function Estudio() {
   }
 
   return (
-    <main className="min-h-screen bg-zinc-200/70 p-3 text-zinc-900 lg:h-screen lg:overflow-hidden">
-      <div className="flex h-full gap-3">
+    <main className="min-h-dvh bg-zinc-200/70 p-3 text-zinc-900 lg:h-dvh lg:overflow-hidden">
+      <div className="flex h-full flex-col gap-3 lg:flex-row">
         <BarraNavegacion activa="estudio" />
 
         <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[300px_minmax(0,1fr)_320px]">

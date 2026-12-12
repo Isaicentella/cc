@@ -17,7 +17,14 @@ function Formulario() {
   const params = useSearchParams();
   const error = params.get("error");
   const [registro, setRegistro] = useState(params.get("modo") === "registro");
-  const [correo, setCorreo] = useState("");
+  const [recordado, setRecordado] = useState<{ nombre: string; correo: string } | null>(() => {
+    try {
+      return typeof window === "undefined" ? null : JSON.parse(localStorage.getItem("cc-usuario") ?? "null");
+    } catch {
+      return null;
+    }
+  });
+  const [correo, setCorreo] = useState(recordado?.correo ?? "");
   const [estado, setEstado] = useState<"listo" | "enviando" | "enviado">("listo");
   const [falla, setFalla] = useState<string | null>(error ? ERRORES[error] ?? null : null);
 
@@ -25,7 +32,7 @@ function Formulario() {
     setFalla(null);
     const { error } = await supabaseNavegador().auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${location.origin}/auth/confirm` },
+      options: { redirectTo: `${location.origin}/auth/confirm`, queryParams: recordado ? { login_hint: recordado.correo } : undefined },
     });
     if (error) setFalla(ERRORES.google);
   }
@@ -80,9 +87,24 @@ function Formulario() {
         ))}
       </div>
 
-      <h2 className="font-serif text-4xl">{registro ? "Crea tu cuenta" : "Entra a CC"}</h2>
+      <h2 className="font-serif text-4xl">{recordado && !registro ? `Hola de nuevo, ${recordado.nombre}` : registro ? "Crea tu cuenta" : "Entra a CC"}</h2>
       <p className="mt-2 text-sm text-zinc-500">
-        {registro ? "Sin contraseña: con Google o con tu correo." : "Sin contraseña: con Google o con un enlace al correo."}
+        {recordado && !registro ? (
+          <>
+            {recordado.correo} ·{" "}
+            <button
+              type="button"
+              className="underline"
+              onClick={() => {
+                localStorage.removeItem("cc-usuario");
+                setRecordado(null);
+                setCorreo("");
+              }}
+            >
+              No soy yo
+            </button>
+          </>
+        ) : registro ? "Sin contraseña: con Google o con tu correo." : "Sin contraseña: con Google o con un enlace al correo."}
       </p>
 
       <button
@@ -112,7 +134,7 @@ function Formulario() {
             placeholder="tu@correo.com"
             value={correo}
             onChange={(e) => setCorreo(e.target.value)}
-            className="mt-1.5 block w-full rounded-2xl border border-zinc-300 bg-white px-4 py-3 text-sm text-zinc-900 outline-none transition-colors duration-150 focus:border-ocean"
+            className="mt-1.5 block w-full rounded-2xl border border-zinc-300 bg-white px-4 py-3 text-base text-zinc-900 outline-none transition-colors duration-150 focus:border-ocean"
           />
         </label>
         <button
@@ -129,28 +151,28 @@ function Formulario() {
 
 export default function Entrar() {
   return (
-    <main className="grid min-h-screen bg-cream p-3 text-ocean lg:grid-cols-[1.1fr_1fr]">
+    <main className="tema-claro grid min-h-screen bg-cream p-3 text-ocean lg:grid-cols-[1.1fr_1fr]">
       <section className="relative hidden flex-col justify-between overflow-hidden rounded-[2rem] bg-ocean p-10 text-cream lg:flex">
         <div className="trama pointer-events-none absolute inset-0 text-cream opacity-[0.06]" />
         <Link href="/" className="relative">
-          <Logo tono="cream" tamano={40} conTexto />
+          <Logo tamano={40} conTexto />
         </Link>
         <div className="relative">
           <Image src="/logo-cream.png" alt="" width={826} height={826} className="pixelado mb-8 w-40" />
           <p className="font-serif text-7xl leading-[0.95]">
-            Common
+            Vende mejor
             <br />
-            <span className="italic text-beige">+</span> Compliment
+            en cada <span className="italic text-beige">llamada.</span>
           </p>
           <p className="mt-6 max-w-md text-lg text-cream/70">
-            Encuentra algo en común, haz un cumplido sincero y deja que CC te sople el resto de la llamada.
+            CC escucha tu llamada, te dice qué responder y organiza tus clientes y tareas. Todo mientras hablas.
           </p>
         </div>
         <ul className="relative grid grid-cols-3 gap-3 text-sm">
           {[
-            ["Escucha", "Transcribe la llamada en vivo"],
-            ["Guía", "Te dice qué responder"],
-            ["Resume", "Notas, tareas y coach al colgar"],
+            ["Escucha", "Escribe la llamada en vivo"],
+            ["Ayuda", "Te dice qué responder"],
+            ["Organiza", "Clientes y tareas al día"],
           ].map(([t, d]) => (
             <li key={t} className="rounded-2xl bg-cream/5 p-4">
               <p className="font-medium">{t}</p>

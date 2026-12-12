@@ -16,7 +16,7 @@ function Campo({ etiqueta, ...props }: { etiqueta: string } & React.InputHTMLAtt
       {etiqueta}
       <input
         {...props}
-        className="mt-1.5 block w-full rounded-2xl border border-zinc-200 px-4 py-3 text-sm text-zinc-900 outline-none transition-colors duration-150 focus:border-black"
+        className="mt-1.5 block w-full rounded-2xl border border-zinc-200 px-4 py-3 text-base text-zinc-900 outline-none transition-colors duration-150 focus:border-black"
       />
     </label>
   );
@@ -72,7 +72,7 @@ export default function Bienvenida({ correo }: { correo: string }) {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-zinc-200/70 p-4 text-zinc-900">
+    <main className="flex min-h-dvh items-center justify-center bg-zinc-200/70 p-4 text-zinc-900">
       <form onSubmit={seguir} className="w-full max-w-lg rounded-3xl bg-white p-8">
         <div className="flex items-center gap-3">
           <Logo tamano={44} conTexto />
@@ -84,27 +84,27 @@ export default function Bienvenida({ correo }: { correo: string }) {
         </div>
 
         <div key={paso} className="anim-linea mt-8 min-h-[300px]">
-          <p className="text-xs font-medium uppercase tracking-wide text-zinc-400">
+          <p className="text-xs font-medium text-zinc-400">
             Paso {paso + 1} de 3 · {PASOS[paso]}
           </p>
 
           {paso === 0 && (
             <>
-              <h1 className="mt-2 text-3xl font-semibold tracking-tight">Bienvenido a CC</h1>
-              <p className="mt-2 text-sm text-zinc-500">Así te presenta el coach cuando saludas. Entraste como {correo}.</p>
+              <h1 className="mt-2 font-serif text-4xl">Bienvenido a CC</h1>
+              <p className="mt-2 text-sm text-zinc-500">Así te presenta CC cuando saludas a un cliente. Entraste como {correo}.</p>
               <div className="mt-6 space-y-4">
-                <Campo etiqueta="Tu nombre" autoFocus required placeholder="Isai Centella" value={perfil.nombre} onChange={(e) => setPerfil({ ...perfil, nombre: e.target.value })} />
-                <Campo etiqueta="Tu agencia (opcional)" placeholder="IV Real Estate" value={perfil.agencia} onChange={(e) => setPerfil({ ...perfil, agencia: e.target.value })} />
+                <Campo etiqueta="Tu nombre" autoFocus required placeholder="Nombre y apellido" value={perfil.nombre} onChange={(e) => setPerfil({ ...perfil, nombre: e.target.value })} />
+                <Campo etiqueta="Tu agencia (opcional)" placeholder="Nombre de tu agencia" value={perfil.agencia} onChange={(e) => setPerfil({ ...perfil, agencia: e.target.value })} />
               </div>
             </>
           )}
 
           {paso === 1 && (
             <>
-              <h1 className="mt-2 text-3xl font-semibold tracking-tight">¿Cómo trabajas?</h1>
+              <h1 className="mt-2 font-serif text-4xl">¿Cómo trabajas?</h1>
               <p className="mt-2 text-sm text-zinc-500">CC adapta el tono de los guiones a tu forma de vender.</p>
               <div className="mt-6 space-y-5">
-                <Campo etiqueta="Zona donde más vendes" placeholder="San Francisco, Costa del Este…" value={perfil.zona} onChange={(e) => setPerfil({ ...perfil, zona: e.target.value })} />
+                <Campo etiqueta="Zona donde más vendes" placeholder="Zona o barrio" value={perfil.zona} onChange={(e) => setPerfil({ ...perfil, zona: e.target.value })} />
                 <div className="text-xs font-medium text-zinc-500">
                   Qué haces más
                   <Opciones valor={perfil.enfoque} cambiar={(v) => setPerfil({ ...perfil, enfoque: v })} opciones={[["venta", "Venta"], ["alquiler", "Alquiler"], ["ambos", "Ambos"], ["proyectos", "Proyectos nuevos"]]} />
@@ -119,12 +119,12 @@ export default function Bienvenida({ correo }: { correo: string }) {
 
           {paso === 2 && (
             <>
-              <h1 className="mt-2 text-3xl font-semibold tracking-tight">Tu primer contacto</h1>
+              <h1 className="mt-2 font-serif text-4xl">Tu primer contacto</h1>
               <p className="mt-2 text-sm text-zinc-500">A quién vas a llamar. Lo puedes dejar para después.</p>
               <div className="mt-6 space-y-4">
-                <Campo etiqueta="Nombre del cliente" autoFocus placeholder="Lucas" value={contacto.nombre} onChange={(e) => setContacto({ ...contacto, nombre: e.target.value })} />
-                <Campo etiqueta="Teléfono" type="tel" placeholder="+507 …" value={contacto.telefono} onChange={(e) => setContacto({ ...contacto, telefono: e.target.value })} />
-                <Campo etiqueta="¿De dónde viene?" placeholder="Anuncio, referido, Instagram…" value={contacto.origen} onChange={(e) => setContacto({ ...contacto, origen: e.target.value })} />
+                <Campo etiqueta="Nombre del cliente" autoFocus placeholder="Nombre" value={contacto.nombre} onChange={(e) => setContacto({ ...contacto, nombre: e.target.value })} />
+                <Campo etiqueta="Teléfono" type="tel" placeholder="Número de teléfono" value={contacto.telefono} onChange={(e) => setContacto({ ...contacto, telefono: e.target.value })} />
+                <Campo etiqueta="¿De dónde viene?" placeholder="Anuncio, referido, redes…" value={contacto.origen} onChange={(e) => setContacto({ ...contacto, origen: e.target.value })} />
               </div>
             </>
           )}
@@ -140,14 +140,14 @@ export default function Bienvenida({ correo }: { correo: string }) {
           )}
           {paso === 2 && (
             <button type="button" disabled={guardando} onClick={() => void terminar(false)} className="anim-toque ml-auto rounded-2xl px-4 py-3 text-sm text-zinc-500 hover:bg-zinc-50">
-              Saltar
+              Saltar por ahora
             </button>
           )}
           <button
             disabled={!puedeSeguir || guardando}
             className={`anim-toque rounded-2xl bg-black px-6 py-3 text-sm font-semibold text-white disabled:opacity-40 ${paso === 2 ? "" : "ml-auto"}`}
           >
-            {guardando ? "Guardando…" : paso < 2 ? "Seguir" : "Empezar"}
+            {guardando ? "Guardando…" : paso < 2 ? "Seguir" : "Entrar a CC"}
           </button>
         </div>
       </form>

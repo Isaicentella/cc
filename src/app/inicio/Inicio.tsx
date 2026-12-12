@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { supabaseNavegador } from "@/lib/supabase/navegador";
 import { BarraNavegacion } from "@/components/BarraNavegacion";
 import { etapaPorId, EMBUDO } from "@/lib/embudo";
 import { leerLlamadas, reloj, type LlamadaGuardada } from "@/lib/llamadas";
@@ -76,6 +77,13 @@ export default function Inicio({ perfil }: { perfil: Perfil }) {
       .finally(() => setCargado(true));
   }, []);
 
+  // Recuerda a la persona en este dispositivo para saludarla al volver a entrar.
+  useEffect(() => {
+    void supabaseNavegador().auth.getUser().then(({ data }) => {
+      if (data.user?.email) localStorage.setItem("cc-usuario", JSON.stringify({ nombre: perfil.nombre.split(" ")[0], correo: data.user.email }));
+    });
+  }, [perfil.nombre]);
+
   const porId = useMemo(() => new Map(contactos.map((c) => [c.id, c])), [contactos]);
   const filtrados = contactos.filter((c) => `${c.nombre} ${c.telefono} ${c.busca}`.toLowerCase().includes(buscar.toLowerCase()));
   const tareasPorCliente = useMemo(() => {
@@ -113,28 +121,28 @@ export default function Inicio({ perfil }: { perfil: Perfil }) {
   }
 
   return (
-    <main className="min-h-screen bg-zinc-200/70 p-3 text-zinc-900 lg:h-screen lg:overflow-hidden">
-      <div className="flex h-full gap-3">
+    <main className="min-h-dvh bg-zinc-200/70 p-3 text-zinc-900 lg:h-dvh lg:overflow-hidden">
+      <div className="flex h-full flex-col gap-3 lg:flex-row">
         <BarraNavegacion activa="inicio" />
 
         <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-3 lg:grid-rows-[auto_minmax(0,1fr)]">
           {/* Saludo y números */}
           <section className="flex flex-wrap items-end gap-6 rounded-3xl bg-black p-6 text-white lg:col-span-3">
             <div className="min-w-0 flex-1">
-              <p className="text-sm text-zinc-400">
+              <p className="text-sm text-zinc-400 first-letter:uppercase">
                 {new Date().toLocaleDateString("es-PA", { weekday: "long", day: "numeric", month: "long" })}
               </p>
-              <h1 className="mt-1 text-4xl font-semibold tracking-tight">
+              <h1 className="mt-1 font-serif text-5xl">
                 {saludo()}, {perfil.nombre.split(" ")[0]}
               </h1>
               <p className="mt-2 text-sm text-zinc-400">Recuerda: algo en común y un cumplido sincero. CC hace el resto.</p>
             </div>
             <div className="flex flex-wrap gap-2">
               {[
-                [tareas.length, "tareas pendientes"],
-                [semana.length, "llamadas esta semana"],
-                [contactos.length, "contactos"],
-                [promedio, "nota del coach"],
+                [tareas.length, "Tareas pendientes"],
+                [semana.length, "Llamadas esta semana"],
+                [contactos.length, "Contactos"],
+                [promedio, "Nota de tus llamadas"],
               ].map(([n, t]) => (
                 <div key={t as string} className="min-w-[110px] rounded-2xl bg-zinc-900 px-4 py-3">
                   <p className="text-2xl font-semibold tabular-nums">{cargado ? n : "·"}</p>
@@ -159,7 +167,7 @@ export default function Inicio({ perfil }: { perfil: Perfil }) {
                     ))}
                   </div>
                   <Link href="/llamada" className="mt-1 block rounded-xl px-3 py-2 text-sm text-zinc-500 hover:bg-zinc-100">
-                    Llamada de práctica (cliente ficticio)
+                    Llamada de práctica
                   </Link>
                 </div>
               )}
@@ -169,9 +177,9 @@ export default function Inicio({ perfil }: { perfil: Perfil }) {
           {falla && <p className="rounded-2xl bg-white p-3 text-xs text-zinc-700 lg:col-span-3">⚠ {falla}</p>}
 
           {/* Tareas pendientes por cliente */}
-          <Panel titulo="Tareas pendientes" extra={<span className="text-xs text-zinc-400">por cliente</span>}>
+          <Panel titulo="Tareas pendientes" extra={<span className="text-xs text-zinc-400">Por cliente</span>}>
             {!cargado ? <Esqueleto /> : tareas.length === 0 ? (
-              <Vacio>Sin tareas pendientes. Al colgar una llamada, CC anota aquí lo que quedó por hacer.</Vacio>
+              <Vacio>Sin tareas pendientes. CC anota aquí las tareas de cada llamada.</Vacio>
             ) : (
               <div className="space-y-4">
                 {tareasPorCliente.map(([id, ts]) => {
@@ -252,7 +260,7 @@ export default function Inicio({ perfil }: { perfil: Perfil }) {
           {/* Historial de llamadas */}
           <Panel titulo="Historial de llamadas" extra={<Link href="/estudio" className="text-xs text-zinc-500 underline">Ver en Estudio</Link>}>
             {!cargado ? <Esqueleto /> : llamadas.length === 0 ? (
-              <Vacio>Aún no hay llamadas. Cada llamada se guarda sola al colgar.</Vacio>
+              <Vacio>Todavía no hay llamadas. Cada llamada se guarda sola.</Vacio>
             ) : (
               <ul className="space-y-2">
                 {llamadas.slice(0, 20).map((l) => (
