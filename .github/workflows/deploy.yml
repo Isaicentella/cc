@@ -1,0 +1,32 @@
+# Publica CC en Vercel (cuenta Ops Manager, proyecto "cc") cada vez que se sube código a main.
+# Necesita un secreto en GitHub: VERCEL_TOKEN (token de la cuenta opsmanagerapp-ux).
+name: Publicar en Vercel
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: vercel-produccion
+  cancel-in-progress: true
+
+env:
+  VERCEL_ORG_ID: team_EY9FYjN6JOKf8zqvdQf3hEbS
+  VERCEL_PROJECT_ID: prj_rqK5ChXFPWar5ZmIlbYqzDrSjqMu
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --global vercel@latest
+      - name: Bajar la configuración del proyecto
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Compilar
+        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Publicar
+        run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
